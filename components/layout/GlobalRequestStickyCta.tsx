@@ -4,8 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { stripLocalePrefix } from "@/lib/i18n/config";
 import { buildRequestCreateHref, isStickyRequestCtaPath } from "@/lib/build-request-create-href";
-import { useUiLanguage } from "@/lib/i18n/ui-language";
-import { t } from "@/lib/i18n/messages";
+import { usePublicCta } from "@/hooks/use-public-cta";
 import { StickyBottomCTA } from "@/components/layout/StickyBottomCTA";
 
 const HOME_HERO_ID = "home-hero";
@@ -24,11 +23,11 @@ function isHeroInView(hero: HTMLElement): boolean {
 export function GlobalRequestStickyCta() {
   const pathname = usePathname() || "/";
   const currentPath = stripLocalePrefix(pathname);
-  const locale = useUiLanguage();
   const isHome = currentPath === "/";
   const enabled = isStickyRequestCtaPath(currentPath);
-  const href = useMemo(() => buildRequestCreateHref(currentPath), [currentPath]);
-  const label = t(locale, "navigation.requestHandyman", "Zatraži majstora");
+  const requestHref = useMemo(() => buildRequestCreateHref(currentPath), [currentPath]);
+  const { primaryCta } = usePublicCta(requestHref);
+  const { href, label } = primaryCta;
 
   const [visible, setVisible] = useState(false);
 
