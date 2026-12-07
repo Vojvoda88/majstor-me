@@ -97,15 +97,15 @@ export const PRICE_GUIDES: PriceGuide[] = [
     slug: "krecenje-stana",
     name: "Krečenje stana",
     categorySlug: "moler",
-    headline: { min: 350, max: 900, text: "stan 50–60 m² (zidovi i plafoni), sa bojom" },
+    headline: { min: 200, max: 450, text: "stan 50–60 m² u bijelo (zidovi i plafoni), sa materijalom" },
     intro:
-      "Krečenje se najčešće računa po m² zidne površine, a ne po kvadraturi stana. Gruba računica: zidna površina je otprilike 3 puta veća od podne kvadrature (zidovi + plafoni).",
+      "Krečenje se računa po m² zidne površine (zidovi + plafoni), a ne po kvadraturi stana. Za stan od 50 m² to je okvirno 125–175 m² za bojenje. Molerske firme u Podgorici objavljuju krečenje u bijelo sa materijalom od oko 1,20–1,50 €/m².",
     items: [
-      { id: "bojenje", label: "Bojenje zidova i plafona (2 sloja) — rad", unit: "m²", min: 2, max: 3.5, defaultQty: 160, labor: true },
-      { id: "boja", label: "Boja (poludisperzija / disperzija)", unit: "m²", min: 0.6, max: 1.5, defaultQty: 160 },
-      { id: "gletovanje", label: "Gletovanje (izravnavanje zidova)", unit: "m²", min: 4, max: 7, defaultQty: 0, note: "sa materijalom" },
-      { id: "pukotine", label: "Sanacija pukotina i oštećenja", unit: "paušal", min: 30, max: 120, defaultQty: 1 },
-      { id: "zastita", label: "Zaštita podova i namještaja (folija, traka)", unit: "paušal", min: 20, max: 60, defaultQty: 1 },
+      { id: "bijelo", label: "Krečenje u bijelo, 2 sloja (rad + boja)", unit: "m²", min: 1.2, max: 1.8, defaultQty: 150 },
+      { id: "ton", label: "Krečenje u tonu / boji (rad + boja)", unit: "m²", min: 1.4, max: 2.5, defaultQty: 0 },
+      { id: "gletovanje", label: "Gletovanje (izravnavanje zidova)", unit: "m²", min: 2, max: 5, defaultQty: 0, note: "zavisi od stanja zida" },
+      { id: "pukotine", label: "Sanacija pukotina i oštećenja", unit: "paušal", min: 20, max: 80, defaultQty: 1 },
+      { id: "zastita", label: "Zaštita podova i namještaja (folija, traka)", unit: "paušal", min: 0, max: 40, defaultQty: 1, note: "kod mnogih molera uračunato" },
     ],
     factors: [
       "Da li je stan prazan ili namješten — pomjeranje i zaštita namještaja traže vrijeme.",
@@ -129,7 +129,7 @@ export const PRICE_GUIDES: PriceGuide[] = [
       { id: "zid", label: "Pregradni zid sa izolacijom", unit: "m²", min: 22, max: 38, defaultQty: 0 },
       { id: "obloga", label: "Obloga zida gips pločama", unit: "m²", min: 14, max: 24, defaultQty: 0 },
       { id: "led", label: "Kaseta / žljeb za LED traku", unit: "m", min: 12, max: 25, defaultQty: 0 },
-      { id: "glet", label: "Gletovanje gips površine", unit: "m²", min: 4, max: 7, defaultQty: 15 },
+      { id: "glet", label: "Gletovanje gips površine", unit: "m²", min: 2, max: 5, defaultQty: 15 },
     ],
     factors: [
       "Kombinacija nivoa, kaseta i LED rasvjete povećava cijenu.",
