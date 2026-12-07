@@ -14,6 +14,40 @@ export function isCreditsRequired(): boolean {
   return true;
 }
 
+/**
+ * Atomski mijenja stanje kredita (+ ili −) jednim SQL upitom sa zaključavanjem reda.
+ * Nikad ne radi "pročitaj → izračunaj → upiši apsolutnu vrijednost", jer to gubi
+ * istovremene izmjene (npr. kupovina kredita u istom trenutku kad majstor otključava kontakt).
+ * Vraća stanje prije i poslije, ili null ako profil ne postoji.
+ */
+export async function adjustCreditsBalanceAtomic(
+  tx: { $queryRaw: any },
+  handymanUserId: string,
+  delta: number,
+  opts: { floorAtZero?: boolean } = {}
+): Promise<{ balanceBefore: number; balanceAfter: number } | null> {
+  const newValue = opts.floorAtZero
+    ? Prisma.sql`GREATEST(0, old."credits_balance" + ${delta})`
+    : Prisma.sql`old."credits_balance" + ${delta}`;
+  const rows: Array<{ balance_before: bigint | number; balance_after: bigint | number }> = await tx.$queryRaw`
+    WITH old AS (
+      SELECT "credits_balance" FROM "handyman_profiles"
+      WHERE "user_id" = ${handymanUserId}
+      FOR UPDATE
+    )
+    UPDATE "handyman_profiles" p
+    SET "credits_balance" = ${newValue}
+    FROM old
+    WHERE p."user_id" = ${handymanUserId}
+    RETURNING old."credits_balance" AS balance_before, p."credits_balance" AS balance_after
+  `;
+  if (rows.length !== 1) return null;
+  return {
+    balanceBefore: Number(rows[0].balance_before),
+    balanceAfter: Number(rows[0].balance_after),
+  };
+}
+
 /** Prag ispod kojeg prikazujemo upozorenje "malo kredita" (ispod ~1,5 standardna otključavanja) */
 export const LOW_CREDITS_THRESHOLD = 300;
 
@@ -281,19 +315,9 @@ export async function refundCreditsForSpamRequest(
       const refundAmount = -txn.amount;
       if (refundAmount <= 0) continue;
 
-      const profile = await tx.handymanProfile.findUnique({
-        where: { userId: txn.handymanId },
-        select: { creditsBalance: true },
-      });
-      if (!profile) continue;
-
-      const balanceBefore = (profile as { creditsBalance: number }).creditsBalance;
-      const balanceAfter = balanceBefore + refundAmount;
-
-      await tx.handymanProfile.update({
-        where: { userId: txn.handymanId },
-        data: { creditsBalance: balanceAfter },
-      });
+      const adjusted = await adjustCreditsBalanceAtomic(tx, txn.handymanId, refundAmount);
+      if (!adjusted) continue;
+      const { balanceBefore, balanceAfter } = adjusted;
 
       await tx.creditTransaction.create({
         data: {

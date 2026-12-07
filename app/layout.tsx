@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, DM_Sans, Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { headers } from "next/headers";
 import { Providers } from "@/app/providers";
 import { DeferredGlobalUi } from "@/components/layout/deferred-global-ui";
 import {
@@ -12,7 +11,6 @@ import {
   SEO_OG_IMAGE_PATH,
 } from "@/lib/seo-brand";
 import { getSiteUrl } from "@/lib/site-url";
-import { LOCALE_HEADER, normalizeLocale } from "@/lib/i18n/config";
 import "./globals.css";
 
 const inter = Inter({
@@ -102,13 +100,17 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({
+/**
+ * Root layout NE smije čitati headers()/cookies() — to bi sve stranice učinilo dinamičkim
+ * (render na svaki zahtjev → troši Vercel CPU). `lang` za en/ru/tr postavlja
+ * <HtmlLangSync> iz app/[locale]/layout.tsx.
+ */
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = normalizeLocale(headers().get(LOCALE_HEADER));
-  const htmlLang = locale === "sr" ? "sr-Latn-ME" : locale;
+  const htmlLang = "sr-Latn-ME";
 
   return (
     <html

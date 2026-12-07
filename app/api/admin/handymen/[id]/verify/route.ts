@@ -76,7 +76,7 @@ export async function POST(
         link: "/dashboard/handyman",
       }
     );
-    void sendVerificationStatusEmail(handymanUserId, parsed.data.status);
+    await sendVerificationStatusEmail(handymanUserId, parsed.data.status);
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

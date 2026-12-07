@@ -194,7 +194,39 @@ function mapUserToPublicItemHome(u: UserWithProfile, cityForCoords: string | nul
   };
 }
 
-export async function getPublicHandymenList(params: {
+type PublicHandymenListParams = {
+  category?: string | null;
+  city?: string | null;
+  sortBy?: string;
+  page?: number;
+  limit?: number;
+};
+
+/** Tag za ručno osvježavanje keša (npr. revalidateTag nakon odobrenja majstora). */
+export const PUBLIC_HANDYMEN_LIST_CACHE_TAG = "public-handymen-list";
+
+/**
+ * Keširana javna lista majstora (10 min). Botovi i posjetioci dijele isti rezultat
+ * umjesto da svaki prikaz stranice pravi nove upite u bazu.
+ */
+export async function getPublicHandymenList(
+  params: PublicHandymenListParams
+): Promise<PublicHandymenListResult> {
+  const { unstable_cache } = await import("next/cache");
+  const key = JSON.stringify({
+    c: params.category ?? null,
+    ci: params.city?.trim() || null,
+    s: params.sortBy || "rating",
+    p: params.page ?? 1,
+    l: params.limit ?? null,
+  });
+  return unstable_cache(() => getPublicHandymenListUncached(params), ["public-handymen-list", key], {
+    revalidate: 600,
+    tags: [PUBLIC_HANDYMEN_LIST_CACHE_TAG],
+  })();
+}
+
+export async function getPublicHandymenListUncached(params: {
   category?: string | null;
   city?: string | null;
   sortBy?: string;

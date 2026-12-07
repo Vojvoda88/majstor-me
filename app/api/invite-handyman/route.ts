@@ -74,7 +74,7 @@ export async function POST(request: Request) {
         where: { id: session.user.id },
         select: { name: true },
       });
-      sendInviteEmail(parsed.data.email, token, inviter?.name).catch(() => {});
+      await sendInviteEmail(parsed.data.email, token, inviter?.name).catch(() => {});
     }
 
     return NextResponse.json({

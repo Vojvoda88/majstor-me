@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OfferCard } from "@/components/lists/offer-card";
-import { RequestDetailClient } from "@/app/request/[id]/request-detail-client";
+import { RequestDetailClient } from "@/app/[locale]/request/[id]/request-detail-client";
 import { SendOfferForm } from "@/components/forms/send-offer-form";
 import { CancelRequestButton } from "@/components/request/cancel-request-button";
 import { RequestSuccessBanner } from "@/components/request/request-success-banner";

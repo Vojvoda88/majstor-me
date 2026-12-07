@@ -59,23 +59,34 @@ export async function POST(
       );
     }
 
-    await prisma.$transaction([
-      prisma.offer.update({
-        where: { id: offerId },
-        data: { status: "ACCEPTED" },
-      }),
-      prisma.offer.updateMany({
-        where: {
-          requestId: offer.requestId,
-          id: { not: offerId },
-        },
-        data: { status: "REJECTED" },
-      }),
-      prisma.request.update({
-        where: { id: offer.requestId },
+    // Uslovni upisi: ako je u međuvremenu prihvaćena druga ponuda (dupli klik / dva taba),
+    // zahtjev više nije OPEN i transakcija se poništava — nikad dvije prihvaćene ponude.
+    const accepted = await prisma.$transaction(async (tx) => {
+      const reqClaim = await tx.request.updateMany({
+        where: { id: offer.requestId, status: "OPEN" },
         data: { status: "IN_PROGRESS" },
-      }),
-    ]);
+      });
+      if (reqClaim.count !== 1) return false;
+      const offerClaim = await tx.offer.updateMany({
+        where: { id: offerId, status: "PENDING" },
+        data: { status: "ACCEPTED" },
+      });
+      if (offerClaim.count !== 1) throw new Error("OFFER_NOT_PENDING");
+      await tx.offer.updateMany({
+        where: { requestId: offer.requestId, id: { not: offerId } },
+        data: { status: "REJECTED" },
+      });
+      return true;
+    }).catch((e: unknown) => {
+      if (e instanceof Error && e.message === "OFFER_NOT_PENDING") return false;
+      throw e;
+    });
+    if (!accepted) {
+      return NextResponse.json(
+        { success: false, error: "Ponuda nije dostupna za prihvatanje" },
+        { status: 409 }
+      );
+    }
 
     const requesterName = req.userId
       ? (await prisma.user.findUnique({
@@ -83,12 +94,12 @@ export async function POST(
           select: { name: true },
         }))?.name
       : req.requesterName;
-    sendOfferAcceptedEmail(
+    await sendOfferAcceptedEmail(
       offer.handymanId,
       offer.request.category,
       requesterName ?? "Korisnik"
     );
-    createNotification(offer.handymanId, "OFFER_ACCEPTED", "Ponuda prihvaćena", {
+    await createNotification(offer.handymanId, "OFFER_ACCEPTED", "Ponuda prihvaćena", {
       body: `${requesterName ?? "Korisnik"} je prihvatio vašu ponudu za ${offer.request.category}`,
       link: `/request/${offer.requestId}`,
     });

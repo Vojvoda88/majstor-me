@@ -118,8 +118,8 @@ export async function POST(request: Request) {
       return r;
     });
 
-    sendNewReviewEmail(revieweeId, rating, req.category);
-    createNotification(revieweeId, "NEW_REVIEW", "Nova recenzija", {
+    await sendNewReviewEmail(revieweeId, rating, req.category);
+    await createNotification(revieweeId, "NEW_REVIEW", "Nova recenzija", {
       body: `Dobili ste recenziju ${rating}/5 za ${req.category}`,
       link: "/dashboard/handyman",
     });

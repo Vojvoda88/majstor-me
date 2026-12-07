@@ -8,6 +8,7 @@ export const LOCALE_HEADER = "x-bm-locale";
 export const STATIC_PATH_PREFIXES = [
   "/_next",
   "/api",
+  "/auth",
   "/admin",
   "/dashboard",
   "/favicon",

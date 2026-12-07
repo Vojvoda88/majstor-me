@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -85,6 +86,7 @@ export function CreateRequestForm({ initialCategory, initialCity }: CreateReques
   const language = useUiLanguage();
   const copy = (key: string, fallback: string) => t(language, key, fallback);
   const router = useRouter();
+  const { data: session } = useSession();
   const searchParams = useSearchParams();
   const urlCategory = coerceQueryString(searchParams.get("category") ?? initialCategory ?? "");
   const urlCity = coerceQueryString(searchParams.get("city") ?? initialCity ?? "");
@@ -223,6 +225,8 @@ export function CreateRequestForm({ initialCategory, initialCity }: CreateReques
       const guest = typeof data.guestAccessToken === "string" ? data.guestAccessToken : null;
       if (guest) {
         router.push(`/request-access/${encodeURIComponent(guest)}?${qs}`);
+      } else if (session?.user?.role === "USER") {
+        router.push(`/dashboard/user?created=1&requestId=${encodeURIComponent(data.id)}`);
       } else {
         router.push(`/request/${data.id}?${qs}`);
       }

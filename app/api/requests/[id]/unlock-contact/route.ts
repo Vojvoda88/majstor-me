@@ -75,7 +75,7 @@ export async function POST(
       where: { userId: session.user.id },
       select: { workerStatus: true },
     });
-    if (profile?.workerStatus && profile.workerStatus !== "ACTIVE") {
+    if (!profile || (profile.workerStatus && profile.workerStatus !== "ACTIVE")) {
       return NextResponse.json(
         { success: false, error: "Vaš profil još nije odobren. Sačekajte odobrenje admina." },
         { status: 403 }
@@ -159,7 +159,7 @@ export async function POST(
     );
 
     if (!unlockResult.alreadyUnlocked) {
-      void notifyAdminsContactUnlocked({
+      await notifyAdminsContactUnlocked({
         requestId,
         handymanUserId: session.user.id,
         handymanName: session.user.name,

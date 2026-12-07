@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { HANDYMAN_START_BONUS_CREDITS } from "@/lib/credit-packages";
+import { getHandymanStartBonusCredits } from "@/lib/handyman-start-bonus";
 import { CITIES } from "@/lib/constants";
 import type { Metadata } from "next";
 
@@ -60,7 +60,7 @@ export default async function CompleteGooglePage({
 
       let createdProfile = false;
       if (!user.handymanProfile) {
-        const bonus = HANDYMAN_START_BONUS_CREDITS;
+        const bonus = await getHandymanStartBonusCredits(tx);
         await tx.handymanProfile.create({
           data: {
             userId: user.id,
@@ -78,7 +78,7 @@ export default async function CompleteGooglePage({
             referenceId: `starter_bonus_${user.id}`,
             balanceBefore: 0,
             balanceAfter: bonus,
-            reason: `${HANDYMAN_START_BONUS_CREDITS} kredita za početak — Google registracija`,
+            reason: `${bonus} kredita za početak — Google registracija`,
           },
         });
         createdProfile = true;

@@ -14,7 +14,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { User, Wrench, ChevronDown } from "lucide-react";
-import { HANDYMAN_START_BONUS_CREDITS, STANDARD_LEAD_CREDITS } from "@/lib/credit-packages";
+import { STANDARD_LEAD_CREDITS } from "@/lib/credit-packages";
+import { formatHandymanStartBonusCredits } from "@/lib/handyman-start-bonus";
 import { CITIES, MAX_HANDYMAN_CATEGORIES } from "@/lib/constants";
 import { displayLabelForRequestCategory, HANDYMAN_SELECTABLE_INTERNAL_NAMES } from "@/lib/categories";
 import { GalleryEditor } from "@/components/profile/gallery-editor";
@@ -112,9 +113,11 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export function RegisterForm({
   defaultRole = "USER",
   inviteToken,
+  startBonusCredits,
 }: {
   defaultRole?: "USER" | "HANDYMAN";
   inviteToken?: string;
+  startBonusCredits: number;
 }) {
   const language = useUiLanguage();
   const copy = REGISTER_COPY[language];
@@ -289,7 +292,7 @@ export function RegisterForm({
             {role === "HANDYMAN" && (
               <div className="rounded-lg border border-amber-100 bg-amber-50/70 px-3 py-2.5 text-xs leading-relaxed text-slate-700">
                 <strong className="font-semibold text-slate-800">Za majstore:</strong> Registracija je besplatna; dobijate{" "}
-                {HANDYMAN_START_BONUS_CREDITS.toLocaleString("sr-Latn-ME")} start kredita. Nema pretplate — krediti idu na
+                {formatHandymanStartBonusCredits(startBonusCredits)} start kredita. Nema pretplate — krediti idu na
                 otključavanje kontakta kad vam posao odgovara (standardni, nije hitno posao = {STANDARD_LEAD_CREDITS}{" "}
                 kredita). Admin kratko odobri profil prije punog pristupa poslovima.
               </div>

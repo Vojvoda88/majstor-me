@@ -43,3 +43,8 @@ prisma/migrations/**/migration_lock.toml
 
 # IDE
 .cursor/
+
+# Interni izvještaji, test nalozi i jednokratne skripte sa ličnim podacima (repo je javan)
+/docs/izvjestaji/
+scripts/send-*.ts
+scripts/report-push-by-request.ts

@@ -40,19 +40,19 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`${strippedPath}${search}`, request.url));
   }
 
-  const rewrittenUrl = request.nextUrl.clone();
-  rewrittenUrl.pathname = strippedPath;
-  rewrittenUrl.search = search;
-
+  // Javne stranice žive pod app/[locale]/… pa ih ne prepisujemo — jezik je u URL-u (params.locale),
+  // što omogućava statičko keširanje (ISR). Header ostaje samo za dinamičke stranice koje ga još čitaju.
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER, localeFromPath);
 
-  const response = NextResponse.rewrite(rewrittenUrl, {
+  const response = NextResponse.next({
     request: {
       headers: requestHeaders,
     },
   });
-  response.cookies.set(LOCALE_COOKIE, localeFromPath, { path: "/", maxAge: 60 * 60 * 24 * 365 });
+  if (request.cookies.get(LOCALE_COOKIE)?.value !== localeFromPath) {
+    response.cookies.set(LOCALE_COOKIE, localeFromPath, { path: "/", maxAge: 60 * 60 * 24 * 365 });
+  }
   return response;
 }
 

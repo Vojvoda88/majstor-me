@@ -138,12 +138,6 @@ export async function PATCH(
   try {
     const { prisma } = await import("@/lib/db");
     const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { success: false, error: "Morate biti prijavljeni" },
-        { status: 401 }
-      );
-    }
 
     const { id } = await params;
     const body = await request.json();
@@ -155,7 +149,7 @@ export async function PATCH(
       );
     }
     const { status, guestAccessToken } = parsed.data;
-    const isAdmin = session.user.role === "ADMIN";
+    const isAdmin = session?.user?.role === "ADMIN";
 
     const req = await prisma.request.findUnique({
       where: { id },
@@ -175,22 +169,22 @@ export async function PATCH(
       );
     }
 
-    if (!isAdmin) {
-      if (req.userId != null) {
-        if (!session?.user?.id || req.userId !== session.user.id) {
-          return NextResponse.json(
-            { success: false, error: "Nemate pristup ovom zahtjevu" },
-            { status: 403 }
-          );
-        }
-      } else {
-        if (!guestPlainTokenMatchesHash(guestAccessToken, req.guestAccessTokenHash)) {
-          return NextResponse.json(
-            { success: false, error: "Nemate pristup ovom zahtjevu" },
-            { status: 403 }
-          );
-        }
+    const isRegisteredOwner = !!(req.userId && session?.user?.id && req.userId === session.user.id);
+    const isGuestOwner =
+      req.userId == null &&
+      guestPlainTokenMatchesHash(guestAccessToken, req.guestAccessTokenHash);
+
+    if (!isAdmin && !isRegisteredOwner && !isGuestOwner) {
+      if (req.userId != null && !session?.user?.id) {
+        return NextResponse.json(
+          { success: false, error: "Morate biti prijavljeni" },
+          { status: 401 }
+        );
       }
+      return NextResponse.json(
+        { success: false, error: "Nemate pristup ovom zahtjevu" },
+        { status: 403 }
+      );
     }
 
     if (req.status === "COMPLETED" || (req.status === "CANCELLED" && !isAdmin)) {
@@ -255,12 +249,12 @@ export async function PATCH(
         where: { requestId: id, status: "ACCEPTED" },
       });
       if (acceptedOffer) {
-        sendJobCompletedEmail(acceptedOffer.handymanId, updated.category);
+        await sendJobCompletedEmail(acceptedOffer.handymanId, updated.category);
         await prisma.handymanProfile.updateMany({
           where: { userId: acceptedOffer.handymanId },
           data: { completedJobsCount: { increment: 1 } },
         });
-        createNotification(
+        await createNotification(
           acceptedOffer.handymanId,
           "NEW_REVIEW",
           "Posao završen",

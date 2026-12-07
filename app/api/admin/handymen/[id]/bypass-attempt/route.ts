@@ -87,7 +87,7 @@ export async function POST(
     });
 
     if (parsed.data.sendEmail) {
-      void sendAdminDirectMessageEmail({
+      await sendAdminDirectMessageEmail({
         to: handyman.email,
         handymanName: handyman.name,
         title,

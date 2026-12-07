@@ -43,6 +43,7 @@ type LoginCopy = {
   authCallbackError: string;
   authVerificationError: string;
   authSessionRequired: string;
+  oauthAccountNotLinked: string;
 };
 
 const FORM_COPY: Record<"sr" | "en" | "ru" | "tr", LoginCopy> = {
@@ -72,6 +73,8 @@ const FORM_COPY: Record<"sr" | "en" | "ru" | "tr", LoginCopy> = {
     authCallbackError: "Greška pri obradi prijave. Pokušajte ponovo za nekoliko sekundi.",
     authVerificationError: "Verifikacija emaila nije uspjela. Pokušajte ponovo.",
     authSessionRequired: "Sesija je istekla. Prijavite se ponovo.",
+    oauthAccountNotLinked:
+      "Ovaj email je već registrovan lozinkom. Prijavite se emailom i lozinkom, ili na registraciji izaberite „Nastavi sa Google“ za isti email.",
   },
   en: {
     emailInvalid: "Enter a valid email address",
@@ -99,6 +102,8 @@ const FORM_COPY: Record<"sr" | "en" | "ru" | "tr", LoginCopy> = {
     authCallbackError: "Error while processing login. Please try again in a few seconds.",
     authVerificationError: "Email verification failed. Please try again.",
     authSessionRequired: "Session expired. Please log in again.",
+    oauthAccountNotLinked:
+      "This email is already registered with a password. Sign in with email and password, or use Continue with Google on registration for the same email.",
   },
   ru: {
     emailInvalid: "Введите корректный email",
@@ -126,6 +131,8 @@ const FORM_COPY: Record<"sr" | "en" | "ru" | "tr", LoginCopy> = {
     authCallbackError: "Ошибка обработки входа. Попробуйте снова через несколько секунд.",
     authVerificationError: "Подтверждение email не удалось. Попробуйте снова.",
     authSessionRequired: "Сессия истекла. Войдите снова.",
+    oauthAccountNotLinked:
+      "Этот email уже зарегистрирован с паролем. Войдите по email и паролю или используйте Google при регистрации для того же email.",
   },
   tr: {
     emailInvalid: "Gecerli bir e-posta girin",
@@ -153,6 +160,8 @@ const FORM_COPY: Record<"sr" | "en" | "ru" | "tr", LoginCopy> = {
     authCallbackError: "Giris islenirken hata olustu. Birkac saniye sonra tekrar deneyin.",
     authVerificationError: "E-posta dogrulamasi basarisiz oldu. Tekrar deneyin.",
     authSessionRequired: "Oturum suresi doldu. Lutfen tekrar giris yapin.",
+    oauthAccountNotLinked:
+      "Bu e-posta zaten sifre ile kayitli. E-posta ve sifre ile giris yapin veya ayni e-posta icin kayitta Google kullanin.",
   },
 };
 
@@ -177,12 +186,15 @@ function messageForAuthErrorCode(code: string, copy: LoginCopy): string | null {
       return copy.authVerificationError;
     case "SessionRequired":
       return copy.authSessionRequired;
+    case "OAuthAccountNotLinked":
+    case "OAuthSignin":
+      return copy.oauthAccountNotLinked;
     default:
       return null;
   }
 }
 
-function LoginFormInner() {
+function LoginFormInner({ googleAuthEnabled }: { googleAuthEnabled: boolean }) {
   const language = useUiLanguage();
   const copy = FORM_COPY[language];
   const loginSchema = useMemo(() => createLoginSchema(copy), [copy]);
@@ -202,13 +214,32 @@ function LoginFormInner() {
     defaultValues: { email: "", password: "" },
   });
 
+  const googleCallbackUrl = useMemo(() => {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const safe = getSafeInternalCallbackPath(searchParams.get("callbackUrl"), origin);
+    if (safe && !shouldUseRoleDefaultInstead(safe)) return safe;
+    return "/dashboard";
+  }, [searchParams]);
+
   useEffect(() => {
+    const authError = searchParams.get("error");
+    if (authError) {
+      const specific = messageForAuthErrorCode(authError, copy);
+      setError(
+        specific ?? copy.loginFailedWithCode.replace("{code}", authError)
+      );
+      setInfo(null);
+      return;
+    }
     if (searchParams.get("registered") === "1") {
       setInfo(copy.accountCreated);
+      setError(null);
     } else if (searchParams.get("verified") === "1") {
       setInfo(copy.emailVerified);
+      setError(null);
     } else if (searchParams.get("reset") === "1") {
       setInfo(copy.passwordResetDone);
+      setError(null);
     } else {
       setInfo(null);
     }
@@ -335,25 +366,34 @@ function LoginFormInner() {
             {isSubmitting ? copy.submitting : copy.submit}
           </Button>
 
-          <div className="relative my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs text-slate-400">{copy.or}</span>
-            <div className="h-px flex-1 bg-slate-200" />
-          </div>
+          {googleAuthEnabled && (
+            <>
+              <div className="relative my-4 flex items-center gap-3">
+                <div className="h-px flex-1 bg-slate-200" />
+                <span className="text-xs text-slate-400">{copy.or}</span>
+                <div className="h-px flex-1 bg-slate-200" />
+              </div>
 
-          <button
-            type="button"
-            onClick={() => signIn("google", { callbackUrl: "/dashboard", prompt: "select_account" })}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
-          >
-            <svg className="h-5 w-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-            </svg>
-            {copy.continueWithGoogle}
-          </button>
+              <button
+                type="button"
+                onClick={() =>
+                  signIn("google", {
+                    callbackUrl: googleCallbackUrl,
+                    prompt: "select_account",
+                  })
+                }
+                className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.98]"
+              >
+                <svg className="h-5 w-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                {copy.continueWithGoogle}
+              </button>
+            </>
+          )}
 
           <p className="mt-4 text-center text-sm text-[#64748B]">
             {copy.noAccount}{" "}
@@ -367,10 +407,10 @@ function LoginFormInner() {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({ googleAuthEnabled = false }: { googleAuthEnabled?: boolean }) {
   return (
     <Suspense fallback={<div className="min-h-[280px] animate-pulse rounded-2xl bg-slate-100" aria-hidden />}>
-      <LoginFormInner />
+      <LoginFormInner googleAuthEnabled={googleAuthEnabled} />
     </Suspense>
   );
 }

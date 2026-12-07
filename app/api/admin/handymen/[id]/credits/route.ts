@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApi } from "@/lib/admin/api-auth";
 import { createAuditLog } from "@/lib/admin/audit";
+import { adjustCreditsBalanceAtomic } from "@/lib/credits";
 
 export const dynamic = "force-dynamic";
 
@@ -26,26 +27,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
     if (!profile) return NextResponse.json({ success: false, error: "Majstor nije pronađen" }, { status: 404 });
 
-    const balanceBefore = profile.creditsBalance;
-    const newBalance = Math.max(0, balanceBefore + parsed.data.amount);
-
-    await prisma.$transaction([
-      prisma.handymanProfile.update({
-        where: { userId: handymanUserId },
-        data: { creditsBalance: newBalance },
-      }),
-      prisma.creditTransaction.create({
+    const { balanceBefore, newBalance } = await prisma.$transaction(async (tx) => {
+      const adjusted = await adjustCreditsBalanceAtomic(tx, handymanUserId, parsed.data.amount, {
+        floorAtZero: true,
+      });
+      if (!adjusted) throw new Error("Profil nije pronađen");
+      await tx.creditTransaction.create({
         data: {
           handymanId: handymanUserId,
-          amount: parsed.data.amount,
+          amount: adjusted.balanceAfter - adjusted.balanceBefore,
           type: parsed.data.amount > 0 ? "ADMIN_ADD" : "ADMIN_REMOVE",
-          balanceBefore,
-          balanceAfter: newBalance,
+          balanceBefore: adjusted.balanceBefore,
+          balanceAfter: adjusted.balanceAfter,
           reason: `Admin akcija`,
           createdByAdminId: auth.session.user.id,
         },
-      }),
-    ]);
+      });
+      return { balanceBefore: adjusted.balanceBefore, newBalance: adjusted.balanceAfter };
+    });
 
     await createAuditLog(prisma, {
       adminId: auth.session.user.id,

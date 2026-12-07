@@ -14,9 +14,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUiLanguage } from "@/lib/i18n/ui-language";
 import { t } from "@/lib/i18n/messages";
-import {
-  HANDYMAN_START_BONUS_CREDITS,
-} from "@/lib/credit-packages";
+import { formatHandymanStartBonusCredits } from "@/lib/handyman-start-bonus";
 
 /** Tri koraka — korisniku samo brzina, jednostavnost, besplatna objava. */
 const USER_STEPS = [
@@ -243,8 +241,9 @@ export function HowItWorksForUsers() {
   );
 }
 
-export function HowItWorksForHandymen() {
+export function HowItWorksForHandymen({ startBonusCredits }: { startBonusCredits: number }) {
   const locale = useUiLanguage();
+  const startBonusLabel = formatHandymanStartBonusCredits(startBonusCredits);
   return (
     <section
       id="kako-radi-majstore"
@@ -288,7 +287,7 @@ export function HowItWorksForHandymen() {
 
           <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-4 text-center sm:px-6">
             <p className="text-sm font-medium leading-relaxed text-slate-700 sm:text-[15px]">
-              {t(locale, "home.howHandymen.creditNote", `Nakon odobrenja profila dobijate ${HANDYMAN_START_BONUS_CREDITS.toLocaleString("sr-Latn-ME")} start kredita.`)}
+              {t(locale, "home.howHandymen.creditNote", `Nakon odobrenja profila dobijate ${startBonusLabel} start kredita.`)}
             </p>
           </div>
 
@@ -327,11 +326,11 @@ function ShieldTruth() {
 }
 
 /** @deprecated Koristi HowItWorksForUsers + HowItWorksForHandymen na početnoj. */
-export function HowItWorks() {
+export function HowItWorks({ startBonusCredits }: { startBonusCredits: number }) {
   return (
     <>
       <HowItWorksForUsers />
-      <HowItWorksForHandymen />
+      <HowItWorksForHandymen startBonusCredits={startBonusCredits} />
       <div className="flex flex-col items-stretch gap-3 py-8 sm:flex-row sm:justify-center sm:gap-5">
         <Link
           href="/request/create"

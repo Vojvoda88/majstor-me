@@ -68,7 +68,7 @@ export function GlobalRequestStickyCta() {
       window.addEventListener("resize", syncFromHero, { passive: true });
     };
 
-    let waitTimer: ReturnType<typeof window.setInterval> | null = null;
+    let waitTimer: number | null = null;
 
     const existing = document.getElementById(HOME_HERO_ID);
     if (existing) {

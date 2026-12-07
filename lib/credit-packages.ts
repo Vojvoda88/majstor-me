@@ -38,9 +38,6 @@ export const CREDIT_PACKAGES: CreditPackage[] = [
   },
 ];
 
-/** Start bonus pri registraciji majstora (jednokratno, idempotentno u kodu). */
-export const HANDYMAN_START_BONUS_CREDITS = 1000;
-
 /** Stari ID-jevi paketa (Stripe metadata / keš zahtjevi) → novi paketi. */
 const LEGACY_PACKAGE_ID_MAP: Record<string, string> = {
   credits_100: "credits_1000",

@@ -60,7 +60,7 @@ export async function POST(request: Request) {
         passwordResetExpiresAt: expires,
       },
     });
-    void sendPasswordResetEmail(user.email, user.name ?? "", secret.plain);
+    await sendPasswordResetEmail(user.email, user.name ?? "", secret.plain);
 
     return NextResponse.json(UNIFORM_JSON, { status: 200 });
   } catch (error) {

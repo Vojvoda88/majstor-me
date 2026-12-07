@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { RequestCreatedDashboardBanner } from "@/components/user/request-created-dashboard-banner";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { UrgencyBadge } from "@/components/request/urgency-badge";
@@ -73,6 +75,9 @@ export default async function UserDashboardPage() {
     <div className="min-h-screen bg-[#F4F7FB] pb-28 md:pb-10">
     <div className="mx-auto max-w-[430px] px-4 py-6 md:max-w-4xl md:py-8">
       {!currentUser?.emailVerified && <VerifyEmailBanner userEmail={currentUser?.email} />}
+      <Suspense fallback={null}>
+        <RequestCreatedDashboardBanner />
+      </Suspense>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">

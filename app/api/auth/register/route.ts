@@ -4,7 +4,7 @@ import { z } from "zod";
 import { logError } from "@/lib/logger";
 import { zodErrorToString } from "@/lib/api-response";
 import { isRateLimited, getRetryAfterSeconds } from "@/lib/rate-limit";
-import { HANDYMAN_START_BONUS_CREDITS } from "@/lib/credit-packages";
+import { getHandymanStartBonusCredits } from "@/lib/handyman-start-bonus";
 import { getRegisterRateLimitKey, getRequestClientIp } from "@/lib/request-ip";
 import { CITIES, MAX_HANDYMAN_CATEGORIES } from "@/lib/constants";
 import { HANDYMAN_SELECTABLE_INTERNAL_NAMES } from "@/lib/categories";
@@ -245,7 +245,7 @@ export async function POST(request: Request) {
       });
 
       if (role === "HANDYMAN") {
-        const bonus = HANDYMAN_START_BONUS_CREDITS;
+        const bonus = await getHandymanStartBonusCredits(tx);
         const citiesResolved = resolveHandymanWorkCities(workCities);
         const prof = await tx.handymanProfile.create({
           data: {
@@ -289,7 +289,7 @@ export async function POST(request: Request) {
             referenceId: `starter_bonus_${u.id}`,
             balanceBefore: 0,
             balanceAfter: bonus,
-            reason: `${HANDYMAN_START_BONUS_CREDITS} kredita za početak — novi majstor`,
+            reason: `${bonus} kredita za početak — novi majstor`,
           },
         });
       }
@@ -304,12 +304,12 @@ export async function POST(request: Request) {
         displayName: user.name ?? "",
       });
 
-      void createNotification(user.id, "WELCOME_HANDYMAN", "Dobrodošli na BrziMajstor.ME", {
+      await createNotification(user.id, "WELCOME_HANDYMAN", "Dobrodošli na BrziMajstor.ME", {
         body: "Trenutno formiramo bazu majstora. Uskoro krećemo sa jačom promocijom prema korisnicima.",
         link: "/dashboard/handyman/profile",
       });
 
-      void sendHandymanWelcomeEmail(email, name);
+      await sendHandymanWelcomeEmail(email, name);
     }
 
     if (inviteToken) {
@@ -324,7 +324,7 @@ export async function POST(request: Request) {
     }
 
     // Šalji email verifikacije — ne blokira registraciju ako ne uspije
-    sendEmailVerificationEmail(email, name, verificationSecret.plain).catch(() => {});
+    await sendEmailVerificationEmail(email, name, verificationSecret.plain).catch(() => {});
 
     return NextResponse.json({
       success: true,

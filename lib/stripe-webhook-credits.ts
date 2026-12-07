@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { getPackageById } from "@/lib/credit-packages";
 import type { PrismaClient } from "@prisma/client";
+import { adjustCreditsBalanceAtomic } from "@/lib/credits";
 
 /**
  * Obrada checkout.session.completed — dodaje kredite majstoru (idempotentno).
@@ -75,20 +76,11 @@ export async function applyCreditsFromCheckoutSession(
       return { applied: false, reason: "duplicate_session" };
     }
 
-    const profile = await tx.handymanProfile.findUnique({
-      where: { userId: handymanId },
-    });
-    if (!profile) {
+    const adjusted = await adjustCreditsBalanceAtomic(tx, handymanId, credits);
+    if (!adjusted) {
       throw new Error("Handyman profile not found");
     }
-
-    const balanceBefore = profile.creditsBalance;
-    const balanceAfter = balanceBefore + credits;
-
-    await tx.handymanProfile.update({
-      where: { userId: handymanId },
-      data: { creditsBalance: balanceAfter },
-    });
+    const { balanceBefore, balanceAfter } = adjusted;
 
     await tx.creditTransaction.create({
       data: {

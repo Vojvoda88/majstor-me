@@ -143,7 +143,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
 
     if (parsed.data.sendEmail) {
-      void sendAdminDirectMessageEmail({
+      await sendAdminDirectMessageEmail({
         to: row.email,
         handymanName: row.name,
         title,

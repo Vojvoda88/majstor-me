@@ -236,7 +236,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    sendNewOfferEmail(
+    await sendNewOfferEmail(
       req.userId ?? null,
       req.category,
       handyman?.name ?? "Majstor",
