@@ -107,12 +107,13 @@ export function PublicHeader() {
   const isProfilActive = pathname?.startsWith("/dashboard/handyman") ?? false;
   const isUserDashActive = pathname?.startsWith("/dashboard/user") ?? false;
   const isInstalirajActive = currentPath === "/instaliraj";
+  const isCijeneActive = currentPath?.startsWith("/cijene") ?? false;
   const isKontaktActive = currentPath === "/kontakt";
   const loginForNotificationsHref = `/login?callbackUrl=${encodeURIComponent(pathname || "/")}`;
 
   const navLinkDesktop = (active: boolean) =>
     cn(
-      "font-medium transition-colors",
+      "whitespace-nowrap font-medium transition-colors",
       homeTheme
         ? cn(
             "text-white/85 hover:text-white",
@@ -135,7 +136,7 @@ export function PublicHeader() {
       <Link
         href="/register?type=majstor"
         className={cn(
-          "text-[15px] font-medium transition-colors",
+          "whitespace-nowrap text-[15px] font-medium transition-colors",
           homeTheme ? "text-white/90 hover:text-white" : "text-gray-700 hover:text-brand-navy"
         )}
         data-testid="nav-registracija-majstor"
@@ -146,7 +147,7 @@ export function PublicHeader() {
       <Link
         href="/login"
         className={cn(
-          "rounded-xl px-5 py-2.5 text-[15px] font-bold shadow-sm transition",
+          "whitespace-nowrap rounded-xl px-5 py-2.5 text-[15px] font-bold shadow-sm transition",
           homeTheme
             ? "bg-amber-400 text-brand-navy hover:bg-amber-300"
             : "bg-[#1d4ed8] text-white hover:bg-[#1e40af]"
@@ -285,6 +286,15 @@ export function PublicHeader() {
                 {...linkProps}
               >
                 {t(locale, "navigation.howItWorks", "Kako radi")}
+              </Link>
+              <Link
+                href="/cijene"
+                className={sheetNavLink(isCijeneActive)}
+                onClick={() => setMenuOpen(false)}
+                data-testid="nav-cijene-mobile"
+                {...linkProps}
+              >
+                {t(locale, "navigation.prices", "Cijene radova")}
               </Link>
               <Link
                 href="/instaliraj"
@@ -445,7 +455,10 @@ export function PublicHeader() {
           <Link href="/#kako-radi" className={navLinkDesktop(isKakoActive)} data-testid="nav-kako-radi" {...linkProps}>
             {t(locale, "navigation.howItWorks", "Kako radi")}
           </Link>
-          <Link href="/instaliraj" className={navLinkDesktop(isInstalirajActive)} data-testid="nav-instaliraj" {...linkProps}>
+          <Link href="/cijene" className={navLinkDesktop(isCijeneActive)} data-testid="nav-cijene" {...linkProps}>
+            {t(locale, "navigation.prices", "Cijene")}
+          </Link>
+          <Link href="/instaliraj" className={cn(navLinkDesktop(isInstalirajActive), "hidden xl:inline")} data-testid="nav-instaliraj" {...linkProps}>
             {t(locale, "navigation.installApp", "Instaliraj aplikaciju")}
           </Link>
           <Link href="/kontakt" className={navLinkDesktop(isKontaktActive)} data-testid="nav-kontakt-desktop" {...linkProps}>

@@ -72,6 +72,7 @@ const GUEST_FOOTER_NAV: FooterNavItem[] = [
   { href: "/request/create", labelKey: "navigation.requestHandyman", fallback: "Zatraži majstora" },
   { href: "/#kako-radi", labelKey: "navigation.howItWorks", fallback: "Kako funkcioniše" },
   { href: "/register?type=majstor", labelKey: "navigation.forHandymen", fallback: "Za majstore" },
+  { href: "/cijene", labelKey: "navigation.prices", fallback: "Cijene radova" },
   { href: "/#faq", labelKey: "navigation.faq", fallback: "Česta pitanja" },
   { href: "/instaliraj", labelKey: "navigation.installApp", fallback: "Instaliraj aplikaciju" },
   { href: "/kontakt", labelKey: "navigation.support", fallback: "Kontakt i podrška" },

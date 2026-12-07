@@ -5,6 +5,7 @@ import { HOMEPAGE_CITIES } from "@/lib/homepage-data";
 import { getProgrammaticServiceCityParams } from "@/lib/seo-programmatic-config";
 import { getProblemCityStaticParams } from "@/lib/seo-problems-data";
 import { DEFAULT_LOCALE } from "@/lib/i18n/config";
+import { PRICE_GUIDES } from "@/lib/price-guide";
 
 /** Jezgro gradovi (Podgorica, primorski…) — malo viši prioritet u kombinovanim URL-ovima */
 const SEO_CORE_CITY_SLUGS = new Set([
@@ -65,7 +66,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.72,
     }));
 
-    return [...staticPages, ...categoryPages, ...cityPages, ...serviceCityPages, ...problemPages];
+    const pricePages: MetadataRoute.Sitemap = [
+      { url: canonicalUrl("/cijene"), lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+      ...PRICE_GUIDES.map((g) => ({
+        url: canonicalUrl(`/cijene/${g.slug}`),
+        lastModified: now,
+        changeFrequency: "monthly" as const,
+        priority: 0.8,
+      })),
+    ];
+
+    return [...staticPages, ...pricePages, ...categoryPages, ...cityPages, ...serviceCityPages, ...problemPages];
   } catch (e) {
     console.error("[sitemap] fallback to static pages only", e);
     return staticPages;
