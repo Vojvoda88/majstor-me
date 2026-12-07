@@ -383,6 +383,23 @@ model StripeProcessedEvent {
   @@map("stripe_processed_events")
 }
 
+/// Anketa o cijenama rada: majstor upisuje svoje raspone po stavkama iz lib/price-guide.ts.
+model PriceSurveyResponse {
+  id         String   @id @default(cuid())
+  guideSlug  String   @map("guide_slug")
+  /// { [itemId]: { min?: number, max?: number } }
+  answers    Json
+  minCallout Float?   @map("min_callout")
+  city       String?
+  comment    String?
+  userId     String?  @map("user_id")
+  ipHash     String?  @map("ip_hash")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([guideSlug])
+  @@map("price_survey_responses")
+}
+
 model Request {
   id              String        @id @default(cuid())
   userId          String?       @map("user_id") // null = guest zahtjev
