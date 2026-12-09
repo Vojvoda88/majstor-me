@@ -37,7 +37,16 @@
     "privacy": "Gizlilik politikasi",
     "terms": "Kullanim sartlari",
     "dashboard": "panelde",
-    "prices": "Fiyatlar"
+    "prices": "Fiyatlar",
+    "menu": "Menü",
+    "navigation": "Gezinme",
+    "closeMenu": "Menüyü kapat",
+    "login": "Giriş yap",
+    "register": "Kayıt ol",
+    "logout": "Çıkış yap",
+    "handymanProfile": "Usta profili",
+    "admin": "Yönetim",
+    "myAccount": "Hesabım"
   },
   "footer": {
     "description": "Karadag'da kullanicilarla ustalari daha kolay bulusturan platform — kullanicilar icin usta talebi ucretsizdir.",
@@ -61,7 +70,17 @@
       "loginCta": "Hesabiniz var mi?",
       "trustFree": "100% ucretsiz",
       "trustNoCalling": "Birden fazla yeri aramaya gerek yok",
-      "trustFast": "Hizli ve kolay"
+      "trustFast": "Hizli ve kolay",
+      "trustHandymenSub": "usta ve hizmet",
+      "trustRequestTitle": "Usta bulun",
+      "trustRequestSub": "%100 ücretsiz",
+      "trustPostTitle": "Talep oluşturun",
+      "trustPostSub": "bir dakikadan kısa sürede",
+      "availableServices": "Platformdaki hizmetler",
+      "countOne": "1 usta",
+      "countMany": "{n} usta",
+      "countAvailable": "{n} müsait",
+      "showCategory": "Kategori {n} göster"
     },
     "howUsers": {
       "eyebrow": "Kullanicilar icin",
@@ -518,5 +537,26 @@
     "verifyEmailSubject": "E-posta adresinizi onaylayin",
     "welcomeHandymanSubject": "BrziMajstor.ME'ye hos geldiniz",
     "welcomeHandymanBody": "Su anda usta veritabanini olusturuyoruz. Yakinda kullanicilara daha guclu tanitim baslayacak."
+  },
+  "categoryNames": {
+    "vodoinstalater": "Tesisatçı",
+    "elektricar": "Elektrikçi",
+    "klima-servis": "Klima servisi",
+    "keramicar": "Fayansçı",
+    "stolar": "Marangoz",
+    "pvc-stolarija": "PVC pencere ve kapı",
+    "bravar": "Demirci",
+    "moler": "Boyacı",
+    "gipsar": "Alçıpan ustası",
+    "fasader": "Cephe / yalıtım",
+    "grubi-gradjevinski-radovi": "İnşaat işleri",
+    "ciscenje": "Temizlik",
+    "selidbe": "Nakliyat",
+    "bastovanstvo": "Bahçe işleri",
+    "sitni-kucni-poslovi": "Küçük ev tamirleri",
+    "moler-gipsar": "Boyacı / alçıpan",
+    "parketar": "Parke ustası",
+    "servis-bojlera": "Şofben servisi",
+    "krovopokrivac": "Çatı ustası"
   }
 }

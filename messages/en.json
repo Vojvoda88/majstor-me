@@ -37,7 +37,16 @@
     "privacy": "Privacy policy",
     "terms": "Terms of use",
     "dashboard": "dashboard",
-    "prices": "Prices"
+    "prices": "Prices",
+    "menu": "Menu",
+    "navigation": "Navigation",
+    "closeMenu": "Close menu",
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "handymanProfile": "Handyman profile",
+    "admin": "Admin",
+    "myAccount": "My account"
   },
   "footer": {
     "description": "A platform that helps users and handymen connect in Montenegro — request a handyman free of charge.",
@@ -61,7 +70,17 @@
       "loginCta": "Have an account?",
       "trustFree": "100% free",
       "trustNoCalling": "No calling multiple places",
-      "trustFast": "Fast and simple"
+      "trustFast": "Fast and simple",
+      "trustHandymenSub": "handymen and services",
+      "trustRequestTitle": "Request a handyman",
+      "trustRequestSub": "100% free",
+      "trustPostTitle": "Post a request",
+      "trustPostSub": "in under a minute",
+      "availableServices": "Services on the platform",
+      "countOne": "1 handyman",
+      "countMany": "{n} handymen",
+      "countAvailable": "{n} available",
+      "showCategory": "Show category {n}"
     },
     "howUsers": {
       "eyebrow": "For users",
@@ -518,5 +537,26 @@
     "verifyEmailSubject": "Confirm your email address",
     "welcomeHandymanSubject": "Welcome to BrziMajstor.ME",
     "welcomeHandymanBody": "We are currently building the handyman database. Stronger promotion toward users is coming soon."
+  },
+  "categoryNames": {
+    "vodoinstalater": "Plumber",
+    "elektricar": "Electrician",
+    "klima-servis": "AC service",
+    "keramicar": "Tiler",
+    "stolar": "Carpenter",
+    "pvc-stolarija": "PVC windows and doors",
+    "bravar": "Metalworker",
+    "moler": "Painter",
+    "gipsar": "Drywall installer",
+    "fasader": "Facades / insulation",
+    "grubi-gradjevinski-radovi": "Construction work",
+    "ciscenje": "Cleaning",
+    "selidbe": "Moving",
+    "bastovanstvo": "Yard / garden",
+    "sitni-kucni-poslovi": "Small home repairs",
+    "moler-gipsar": "Painter / drywall",
+    "parketar": "Parquet installer",
+    "servis-bojlera": "Water heater service",
+    "krovopokrivac": "Roofer"
   }
 }

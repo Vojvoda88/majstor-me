@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { MobileNavSimple } from "./mobile-nav-simple";
+import { useUiLanguage } from "@/lib/i18n/ui-language";
+import { t } from "@/lib/i18n/messages";
 
 export function SiteHeaderSimple() {
+  const locale = useUiLanguage();
   return (
     <header className="sticky top-0 z-50 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
       <div className="container mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -20,10 +25,10 @@ export function SiteHeaderSimple() {
         </Link>
         <nav className="hidden items-center gap-2 md:flex">
           <Link href="/login" data-testid="nav-prijava">
-            <Button variant="ghost" size="sm">Prijava</Button>
+            <Button variant="ghost" size="sm">{t(locale, "navigation.login", "Prijava")}</Button>
           </Link>
           <Link href="/register">
-            <Button size="sm">Registracija</Button>
+            <Button size="sm">{t(locale, "navigation.register", "Registracija")}</Button>
           </Link>
         </nav>
         <MobileNavSimple />

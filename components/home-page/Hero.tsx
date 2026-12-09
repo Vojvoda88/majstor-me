@@ -42,9 +42,15 @@ export function Hero() {
   };
 
   const trustItems = [
-    { title: handymanBadge, subtitle: "majstora i usluga" },
-    { title: "Zatražite majstora", subtitle: "100% besplatno" },
-    { title: "Objavi zahtjev", subtitle: "za manje od minut" },
+    { title: handymanBadge, subtitle: t(locale, "home.hero.trustHandymenSub", "majstora i usluga") },
+    {
+      title: t(locale, "home.hero.trustRequestTitle", "Zatražite majstora"),
+      subtitle: t(locale, "home.hero.trustRequestSub", "100% besplatno"),
+    },
+    {
+      title: t(locale, "home.hero.trustPostTitle", "Objavi zahtjev"),
+      subtitle: t(locale, "home.hero.trustPostSub", "za manje od minut"),
+    },
   ];
   const availabilityLabelSlugs = new Set(["selidbe", "ciscenje", "bastovanstvo"]);
 
@@ -152,9 +158,11 @@ export function Hero() {
 
   const categoryCountLabel = (item: { slug: string; count: number }) => {
     if (availabilityLabelSlugs.has(item.slug)) {
-      return `${item.count} dostupnih`;
+      return t(locale, "home.hero.countAvailable", "{n} dostupnih").replace("{n}", String(item.count));
     }
-    return item.count === 1 ? "1 majstor" : `${item.count} majstora`;
+    return item.count === 1
+      ? t(locale, "home.hero.countOne", "1 majstor")
+      : t(locale, "home.hero.countMany", "{n} majstora").replace("{n}", String(item.count));
   };
   const desktopCategorySlides = categorySlides.slice(0, 8);
 
@@ -248,7 +256,7 @@ export function Hero() {
           <p className="mx-auto mt-3 text-sm text-slate-100/90">
             {t(locale, "home.hero.loginCta", "Imate profil?")}{" "}
             <Link href="/login" className="font-semibold text-white underline underline-offset-2 hover:text-blue-100">
-              Prijavi se
+              {t(locale, "common.buttons.login", "Prijavi se")}
             </Link>
           </p>
         ) : null}
@@ -274,7 +282,7 @@ export function Hero() {
         {categorySlides.length > 0 ? (
           <div className="mx-auto mt-4 w-full max-w-3xl text-left sm:mt-5 md:max-w-5xl md:rounded-3xl md:border md:border-violet-200/25 md:bg-slate-950/30 md:p-4 md:shadow-[0_16px_40px_rgba(15,23,42,0.34)]">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-200/90 md:mb-3 md:text-[11px]">
-              Dostupne usluge na platformi
+              {t(locale, "home.hero.availableServices", "Dostupne usluge na platformi")}
             </p>
 
             <div
@@ -293,7 +301,7 @@ export function Hero() {
                       className="block rounded-2xl border border-violet-200/35 bg-gradient-to-br from-violet-500/16 to-slate-900/20 px-4 py-3 shadow-[0_0_24px_rgba(139,92,246,0.22)] backdrop-blur-sm transition hover:brightness-110 active:scale-[0.99]"
                     >
                       <p className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.32)]">
-                        {item.label}
+                        {t(locale, `categoryNames.${item.slug}`, item.label)}
                       </p>
                       <p className="mt-1 text-xs font-semibold text-slate-100">{categoryCountLabel(item)}</p>
                     </Link>
@@ -309,7 +317,7 @@ export function Hero() {
                     className={`h-1.5 rounded-full transition-all ${
                       activeCategoryIndex === idx ? "w-5 bg-white" : "w-2 bg-white/40"
                     }`}
-                    aria-label={`Prikaži kategoriju ${idx + 1}`}
+                    aria-label={t(locale, "home.hero.showCategory", "Prikaži kategoriju {n}").replace("{n}", String(idx + 1))}
                   />
                 ))}
               </div>
@@ -323,7 +331,7 @@ export function Hero() {
                   className="rounded-2xl border border-violet-200/35 bg-gradient-to-br from-violet-500/16 to-slate-900/20 px-3 py-3 shadow-[0_0_24px_rgba(139,92,246,0.22)] backdrop-blur-sm transition hover:brightness-110 md:min-h-[84px]"
                 >
                   <p className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.32)]">
-                    {item.label}
+                    {t(locale, `categoryNames.${item.slug}`, item.label)}
                   </p>
                   <p className="mt-1 text-xs font-semibold text-slate-100">{categoryCountLabel(item)}</p>
                 </Link>

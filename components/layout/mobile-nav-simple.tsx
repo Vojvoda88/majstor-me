@@ -5,9 +5,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUiLanguage } from "@/lib/i18n/ui-language";
+import { t } from "@/lib/i18n/messages";
 
 export function MobileNavSimple() {
   const [open, setOpen] = useState(false);
+  const locale = useUiLanguage();
 
   return (
     <>
@@ -15,7 +18,7 @@ export function MobileNavSimple() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] md:hidden"
-        aria-label="Otvori meni"
+        aria-label={t(locale, "navigation.menu", "Meni")}
       >
         <Menu className="h-6 w-6" />
       </button>
@@ -33,12 +36,12 @@ export function MobileNavSimple() {
         )}
       >
         <div className="flex items-center justify-between pb-4">
-          <span className="font-semibold text-[#0F172A]">Meni</span>
+          <span className="font-semibold text-[#0F172A]">{t(locale, "navigation.menu", "Meni")}</span>
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="flex h-10 w-10 items-center justify-center rounded-xl text-[#64748B] hover:bg-[#F1F5F9]"
-            aria-label="Zatvori meni"
+            aria-label={t(locale, "navigation.closeMenu", "Zatvori meni")}
           >
             <X className="h-5 w-5" />
           </button>
@@ -46,11 +49,11 @@ export function MobileNavSimple() {
         <nav className="flex flex-col gap-1">
           <Link href="/login" onClick={() => setOpen(false)}>
             <Button variant="ghost" className="w-full justify-start">
-              Prijava
+              {t(locale, "navigation.login", "Prijava")}
             </Button>
           </Link>
           <Link href="/register" onClick={() => setOpen(false)}>
-            <Button className="w-full justify-start">Registracija</Button>
+            <Button className="w-full justify-start">{t(locale, "navigation.register", "Registracija")}</Button>
           </Link>
         </nav>
       </div>

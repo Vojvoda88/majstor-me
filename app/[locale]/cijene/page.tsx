@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
-import { PRICE_GUIDES, PRICE_GUIDE_UPDATED, formatEur } from "@/lib/price-guide";
+import { PRICE_GUIDES, formatEur } from "@/lib/price-guide";
+import { getPriceGuideCopy, localizePriceGuide } from "@/lib/price-guide-i18n";
+import { normalizeLocale } from "@/lib/i18n/config";
 import { getSiteUrl } from "@/lib/site-url";
 import { buildAlternates } from "@/lib/i18n/seo";
 
@@ -15,36 +17,38 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const year = new Date().getFullYear();
+  const copy = getPriceGuideCopy(normalizeLocale(locale));
   return {
-    title: `Cijene radova u Crnoj Gori ${year} — kalkulator`,
-    description:
-      "Koliko košta renoviranje kupatila, krečenje, pločice, klima, PVC prozori i drugi radovi u Crnoj Gori? Okvirne cijene, kalkulator i besplatne ponude majstora.",
+    title: copy.hubMetaTitle(year),
+    description: copy.hubMetaDescription,
     alternates: buildAlternates(getSiteUrl(), "/cijene", locale),
   };
 }
 
-export default function PriceGuidesHubPage() {
+export default async function PriceGuidesHubPage({ params }: { params: Promise<{ locale: string }> }) {
+  const locale = normalizeLocale((await params).locale);
+  const copy = getPriceGuideCopy(locale);
+  const guides = PRICE_GUIDES.map((g) => localizePriceGuide(g, locale));
   return (
     <div className="min-h-screen bg-brand-page pb-16 pt-16 md:pb-10 md:pt-20">
       <PublicHeader />
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
         <nav className="mb-6 text-sm text-slate-500">
           <Link href="/" className="hover:text-slate-700">
-            Početna
+            {copy.home}
           </Link>
           <span className="mx-2">/</span>
-          <span className="font-medium text-slate-800">Cijene radova</span>
+          <span className="font-medium text-slate-800">{copy.prices}</span>
         </nav>
         <h1 className="font-display text-2xl font-black tracking-tight text-slate-950 sm:text-4xl">
-          Koliko košta? Cijene radova u Crnoj Gori
+          {copy.hubTitle}
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">
-          Okvirne cijene najčešćih radova u stanu i kući, sa kalkulatorom. Kad znate okvirnu cijenu, lakše procijenite
-          ponude — a tačnu cijenu dobijate besplatno od majstora preko BrziMajstor.ME.
+          {copy.hubIntro}
         </p>
 
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-          {PRICE_GUIDES.map((g) => (
+          {guides.map((g) => (
             <li key={g.slug}>
               <Link
                 href={`/cijene/${g.slug}`}
@@ -61,7 +65,7 @@ export default function PriceGuidesHubPage() {
         </ul>
 
         <p className="mt-10 text-xs leading-relaxed text-slate-500">
-          Cijene su okvirne procjene (ažurirano: {PRICE_GUIDE_UPDATED}). Konačnu cijenu određuje izvođač nakon uvida u posao.
+          {copy.hubDisclaimer(copy.updated)}
         </p>
       </div>
       <PublicFooter />

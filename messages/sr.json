@@ -37,7 +37,16 @@
     "privacy": "Politika privatnosti",
     "terms": "Uslovi korišćenja",
     "dashboard": "dashboardu",
-    "prices": "Cijene"
+    "prices": "Cijene",
+    "menu": "Meni",
+    "navigation": "Navigacija",
+    "closeMenu": "Zatvori meni",
+    "login": "Prijava",
+    "register": "Registracija",
+    "logout": "Odjavi se",
+    "handymanProfile": "Profil majstora",
+    "admin": "Administracija",
+    "myAccount": "Moj nalog"
   },
   "footer": {
     "description": "Platforma za lakše povezivanje korisnika i majstora u Crnoj Gori — zatražite majstora, besplatno za korisnike.",
@@ -61,7 +70,17 @@
       "loginCta": "Imate profil?",
       "trustFree": "100% besplatno",
       "trustNoCalling": "Bez zvanja na više mjesta",
-      "trustFast": "Brzo i jednostavno"
+      "trustFast": "Brzo i jednostavno",
+      "trustHandymenSub": "majstora i usluga",
+      "trustRequestTitle": "Zatražite majstora",
+      "trustRequestSub": "100% besplatno",
+      "trustPostTitle": "Objavi zahtjev",
+      "trustPostSub": "za manje od minut",
+      "availableServices": "Dostupne usluge na platformi",
+      "countOne": "1 majstor",
+      "countMany": "{n} majstora",
+      "countAvailable": "{n} dostupnih",
+      "showCategory": "Prikaži kategoriju {n}"
     },
     "howUsers": {
       "eyebrow": "Za korisnike",
@@ -518,5 +537,26 @@
     "verifyEmailSubject": "Potvrdite email adresu",
     "welcomeHandymanSubject": "Dobrodošli na BrziMajstor.ME",
     "welcomeHandymanBody": "Trenutno formiramo bazu majstora. Uskoro krećemo sa jačom promocijom prema korisnicima."
+  },
+  "categoryNames": {
+    "vodoinstalater": "Vodoinstalater",
+    "elektricar": "Električar",
+    "klima-servis": "Klima servis",
+    "keramicar": "Keramičar",
+    "stolar": "Stolar",
+    "pvc-stolarija": "PVC stolarija",
+    "bravar": "Bravar",
+    "moler": "Moler",
+    "gipsar": "Gipsar",
+    "fasader": "Fasade / izolacija",
+    "grubi-gradjevinski-radovi": "Grubi građevinski radovi",
+    "ciscenje": "Čišćenje",
+    "selidbe": "Selidbe",
+    "bastovanstvo": "Dvorište / bašta",
+    "sitni-kucni-poslovi": "Sitni kućni poslovi",
+    "moler-gipsar": "Moler / gipsar",
+    "parketar": "Parketar",
+    "servis-bojlera": "Servis bojlera",
+    "krovopokrivac": "Krovopokrivač"
   }
 }

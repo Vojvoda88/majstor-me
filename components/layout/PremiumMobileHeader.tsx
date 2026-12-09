@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { NotificationsDropdown } from "@/components/layout/notifications-dropdown";
 import { HandymanCreditsPill } from "@/components/layout/handyman-credits-pill";
+import { useUiLanguage } from "@/lib/i18n/ui-language";
+import { t } from "@/lib/i18n/messages";
 
 function isRemoteImage(src?: string | null): boolean {
   return !!src && /^https?:\/\//i.test(src);
@@ -14,6 +16,7 @@ function isRemoteImage(src?: string | null): boolean {
 
 export function PremiumMobileHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const locale = useUiLanguage();
   const { data: session } = useSession();
   const dashboardHref =
     session?.user?.role === "HANDYMAN"
@@ -41,10 +44,10 @@ export function PremiumMobileHeader() {
 
   const dashboardLabel =
     session?.user?.role === "HANDYMAN"
-      ? "Profil majstora"
+      ? t(locale, "navigation.handymanProfile", "Profil majstora")
       : session?.user?.role === "ADMIN"
-        ? "Administracija"
-        : "Moj nalog";
+        ? t(locale, "navigation.admin", "Administracija")
+        : t(locale, "navigation.myAccount", "Moj nalog");
 
   return (
     <>
@@ -70,13 +73,13 @@ export function PremiumMobileHeader() {
 
         <nav className="hidden items-center gap-6 md:flex">
           <Link href="/categories" className="text-[15px] font-medium text-slate-600 transition hover:text-[#1d4ed8]">
-            Kategorije
+            {t(locale, "navigation.categories", "Kategorije")}
           </Link>
           <Link href="/#kako-radi" className="text-[15px] font-medium text-slate-600 transition hover:text-[#1d4ed8]">
-            Kako radi
+            {t(locale, "navigation.howItWorks", "Kako radi")}
           </Link>
           <Link href="/kontakt" className="text-[15px] font-medium text-slate-600 transition hover:text-[#1d4ed8]">
-            Kontakt
+            {t(locale, "navigation.contact", "Kontakt")}
           </Link>
           {session?.user?.role === "ADMIN" && (
             <Link
@@ -120,13 +123,13 @@ export function PremiumMobileHeader() {
           ) : (
             <div className="flex items-center gap-4">
               <Link href="/login" className="text-[15px] font-medium text-slate-600 transition hover:text-[#1d4ed8]">
-                Prijava
+                {t(locale, "navigation.login", "Prijava")}
               </Link>
               <Link
                 href="/register"
                 className="rounded-xl bg-[#1d4ed8] px-5 py-2.5 text-[15px] font-bold text-white transition hover:bg-[#1e40af]"
               >
-                Registracija
+                {t(locale, "navigation.register", "Registracija")}
               </Link>
             </div>
           )}
@@ -139,7 +142,7 @@ export function PremiumMobileHeader() {
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100"
-            aria-label="Meni"
+            aria-label={t(locale, "navigation.menu", "Meni")}
             aria-expanded={menuOpen}
           >
             {menuOpen ? (
@@ -156,21 +159,21 @@ export function PremiumMobileHeader() {
         <div className="md:hidden">
           <button
             type="button"
-            aria-label="Zatvori meni"
+            aria-label={t(locale, "navigation.closeMenu", "Zatvori meni")}
             onClick={() => setMenuOpen(false)}
             className="fixed inset-0 z-[200] bg-slate-950/50 backdrop-blur-[2px] transform-gpu will-change-transform"
           />
           <aside className="fixed inset-y-0 right-0 z-[210] flex w-[min(92vw,23.5rem)] flex-col border-l border-slate-200/80 bg-white shadow-[0_22px_55px_-15px_rgba(15,23,42,0.45)] pt-[env(safe-area-inset-top)] transform-gpu will-change-transform">
             <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3.5">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">Navigacija</p>
-                <p className="mt-0.5 text-sm font-semibold text-slate-900">Meni</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">{t(locale, "navigation.navigation", "Navigacija")}</p>
+                <p className="mt-0.5 text-sm font-semibold text-slate-900">{t(locale, "navigation.menu", "Meni")}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100"
-                aria-label="Zatvori meni panel"
+                aria-label={t(locale, "navigation.closeMenu", "Zatvori meni")}
               >
                 <X className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden />
               </button>
@@ -190,21 +193,21 @@ export function PremiumMobileHeader() {
                   className="rounded-xl px-3.5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 active:bg-slate-100"
                   onClick={() => setMenuOpen(false)}
                 >
-                  Kategorije
+                  {t(locale, "navigation.categories", "Kategorije")}
                 </Link>
                 <Link
                   href="/#kako-radi"
                   className="rounded-xl px-3.5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 active:bg-slate-100"
                   onClick={() => setMenuOpen(false)}
                 >
-                  Kako radi
+                  {t(locale, "navigation.howItWorks", "Kako radi")}
                 </Link>
                 <Link
                   href="/kontakt"
                   className="rounded-xl px-3.5 py-3 text-[15px] font-medium text-slate-700 transition hover:bg-slate-50 active:bg-slate-100"
                   onClick={() => setMenuOpen(false)}
                 >
-                  Kontakt / podrška
+                  {t(locale, "navigation.support", "Kontakt / podrška")}
                 </Link>
                 {session?.user?.role === "ADMIN" && (
                   <Link
@@ -213,7 +216,7 @@ export function PremiumMobileHeader() {
                     onClick={() => setMenuOpen(false)}
                   >
                     <Shield className="h-4 w-4" />
-                    Administracija
+                    {t(locale, "navigation.admin", "Administracija")}
                   </Link>
                 )}
               </div>
@@ -229,7 +232,7 @@ export function PremiumMobileHeader() {
                     await signOut({ callbackUrl: "/" });
                   }}
                 >
-                  Odjavi se
+                  {t(locale, "navigation.logout", "Odjavi se")}
                 </button>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -238,14 +241,14 @@ export function PremiumMobileHeader() {
                     className="rounded-xl px-3.5 py-3 text-center text-[15px] font-medium text-slate-700 transition hover:bg-slate-100"
                     onClick={() => setMenuOpen(false)}
                   >
-                    Prijava
+                    {t(locale, "navigation.login", "Prijava")}
                   </Link>
                   <Link
                     href="/register"
                     className="rounded-xl bg-[#1d4ed8] px-3.5 py-3 text-center text-[15px] font-bold text-white transition hover:bg-[#1e40af]"
                     onClick={() => setMenuOpen(false)}
                   >
-                    Registracija
+                    {t(locale, "navigation.register", "Registracija")}
                   </Link>
                 </div>
               )}

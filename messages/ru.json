@@ -37,7 +37,16 @@
     "privacy": "Политика конфиденциальности",
     "terms": "Условия использования",
     "dashboard": "В панели",
-    "prices": "Цены"
+    "prices": "Цены",
+    "menu": "Меню",
+    "navigation": "Навигация",
+    "closeMenu": "Закрыть меню",
+    "login": "Войти",
+    "register": "Регистрация",
+    "logout": "Выйти",
+    "handymanProfile": "Профиль мастера",
+    "admin": "Администрирование",
+    "myAccount": "Мой аккаунт"
   },
   "footer": {
     "description": "Платформа для удобной связи клиентов и мастеров в Черногории — запрос мастера бесплатен для пользователей.",
@@ -61,7 +70,17 @@
       "loginCta": "Уже есть аккаунт?",
       "trustFree": "100% бесплатно",
       "trustNoCalling": "Без звонков в разные места",
-      "trustFast": "Быстро и просто"
+      "trustFast": "Быстро и просто",
+      "trustHandymenSub": "мастеров и услуг",
+      "trustRequestTitle": "Найти мастера",
+      "trustRequestSub": "100% бесплатно",
+      "trustPostTitle": "Оставить заявку",
+      "trustPostSub": "меньше чем за минуту",
+      "availableServices": "Услуги на платформе",
+      "countOne": "1 мастер",
+      "countMany": "Мастеров: {n}",
+      "countAvailable": "Доступно: {n}",
+      "showCategory": "Показать категорию {n}"
     },
     "howUsers": {
       "eyebrow": "Для пользователей",
@@ -518,5 +537,26 @@
     "verifyEmailSubject": "Подтвердите email адрес",
     "welcomeHandymanSubject": "Добро пожаловать на BrziMajstor.ME",
     "welcomeHandymanBody": "Сейчас мы формируем базу мастеров. Скоро начнем более активное продвижение среди пользователей."
+  },
+  "categoryNames": {
+    "vodoinstalater": "Сантехник",
+    "elektricar": "Электрик",
+    "klima-servis": "Обслуживание кондиционеров",
+    "keramicar": "Плиточник",
+    "stolar": "Столяр",
+    "pvc-stolarija": "ПВХ окна и двери",
+    "bravar": "Слесарь-металлист",
+    "moler": "Маляр",
+    "gipsar": "Гипсокартонщик",
+    "fasader": "Фасады / утепление",
+    "grubi-gradjevinski-radovi": "Строительные работы",
+    "ciscenje": "Уборка",
+    "selidbe": "Переезды",
+    "bastovanstvo": "Двор / сад",
+    "sitni-kucni-poslovi": "Мелкий бытовой ремонт",
+    "moler-gipsar": "Маляр / гипсокартон",
+    "parketar": "Паркетчик",
+    "servis-bojlera": "Обслуживание бойлеров",
+    "krovopokrivac": "Кровельщик"
   }
 }
