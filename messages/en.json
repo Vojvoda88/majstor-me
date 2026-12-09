@@ -20,7 +20,7 @@
       "later": "Later",
       "retry": "Try again"
     },
-    "loading": "Loading?",
+    "loading": "Loading…",
     "page": "Page",
     "total": "Total"
   },
@@ -271,8 +271,8 @@
         "optional": "Optional"
       },
       "hints": {
-        "categoryOther": "No exact match? Select ?Other / I don't see my service? and describe it below.",
-        "noContact": "Do not include phone or email in the text ? use contact fields in the last step.",
+        "categoryOther": "No exact match? Select “Other / I don't see my service” and describe it below.",
+        "noContact": "Do not include phone or email in the text — use the contact fields in the last step.",
         "photos": "If photos help explain the job better.",
         "afterSubmit": "After sending: short admin review, then offers if approved. You choose whether and whom to hire."
       },
@@ -514,7 +514,7 @@
     "androidStepsTitle": "How to install on Android",
     "updateAvailable": "A new version of the app is available.",
     "update": "Update",
-    "whyNoInstall": "Why can't I see ?Install??",
+    "whyNoInstall": "Why can't I see “Install”?",
     "notifForHandymanOnly": "New job notifications are available in the handyman dashboard after signing in as a handyman.",
     "loginForNotifications": "Log in for notifications",
     "pushUnavailable": "Push notifications are currently unavailable in this environment (configuration).",

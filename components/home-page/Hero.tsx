@@ -342,7 +342,7 @@ export function Hero() {
                 href="/categories"
                 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-100/90 underline underline-offset-4 hover:text-white"
               >
-                Pogledaj sve kategorije
+                {t(locale, "common.buttons.viewCategories", "Pogledaj sve kategorije")}
               </Link>
             </div>
           </div>

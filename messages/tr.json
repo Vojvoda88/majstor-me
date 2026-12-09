@@ -20,7 +20,7 @@
       "later": "Daha sonra",
       "retry": "Tekrar dene"
     },
-    "loading": "Y?kleniyor?",
+    "loading": "Yükleniyor…",
     "page": "Sayfa",
     "total": "Toplam"
   },
@@ -252,53 +252,53 @@
         "duplicate": "Ayni talebi bugun zaten yayinladiniz",
         "saveError": "Talep kaydedilirken hata olustu. Lutfen biraz sonra tekrar deneyin."
       },
-      "stepLabel": "Ad?m",
+      "stepLabel": "Adım",
       "stepOf": "/",
-      "requiredFields": "(*) i?aretli alanlar zorunludur.",
-      "step1Title": "Neye ihtiyac?n?z var?",
+      "requiredFields": "(*) işaretli alanlar zorunludur.",
+      "step1Title": "Neye ihtiyacınız var?",
       "step2Title": "Nerede ve ne zaman?",
-      "step3Title": "?leti?im",
-      "urgencyQuestion": "Ustaya ne zaman ihtiyac?n?z var?",
+      "step3Title": "İletişim",
+      "urgencyQuestion": "Ustaya ne zaman ihtiyacınız var?",
       "buttons": {
         "back": "Geri",
         "next": "Devam"
       },
       "placeholders": {
-        "title": "?rn. mutfakta musluk s?zd?r?yor",
-        "description": "Ne yap?lacak, nerede, varsa son tarih. Ne kadar net olursa teklifler o kadar iyi olur.",
-        "address": "?sterseniz sokak ve numara",
-        "name": "?sim",
+        "title": "Örn. mutfakta musluk sızdırıyor",
+        "description": "Ne yapılacak, nerede, varsa son tarih. Ne kadar net olursa teklifler o kadar iyi olur.",
+        "address": "İsterseniz sokak ve numara",
+        "name": "İsim",
         "optional": "Opsiyonel"
       },
       "hints": {
-        "categoryOther": "Tam uygun se?enek yok mu? ?Di?er / Hizmetimi g?remiyorum? se?in ve a?a??da a??klay?n.",
-        "noContact": "Metne telefon veya e-posta yazmay?n ? son ad?mda ileti?im alanlar?n? kullan?n.",
-        "photos": "??i daha iyi anlat?yorsa foto?raf ekleyin.",
-        "afterSubmit": "G?nderdikten sonra: k?sa y?netici kontrol?, onaylan?rsa teklifler gelir. Kimi i?e alaca??n?za siz karar verirsiniz."
+        "categoryOther": "Tam uygun seçenek yok mu? „Diğer / Hizmetimi göremiyorum” seçin ve aşağıda açıklayın.",
+        "noContact": "Metne telefon veya e-posta yazmayın — son adımda iletişim alanlarını kullanın.",
+        "photos": "İşi daha iyi anlatıyorsa fotoğraf ekleyin.",
+        "afterSubmit": "Gönderdikten sonra: kısa yönetici kontrolü, onaylanırsa teklifler gelir. Kimi işe alacağınıza siz karar verirsiniz."
       },
       "urgencyShort": {
-        "HITNO_DANAS": "Bug?n",
-        "U_NAREDNA_2_DANA": "Yak?nda",
+        "HITNO_DANAS": "Bugün",
+        "U_NAREDNA_2_DANA": "Yakında",
         "NIJE_HITNO": "Esnek"
       },
       "urgencyLabel": {
-        "HITNO_DANAS": "Bug?n acil",
-        "U_NAREDNA_2_DANA": "?n?m?zdeki 7 g?n",
-        "NIJE_HITNO": "Acil de?il"
+        "HITNO_DANAS": "Bugün acil",
+        "U_NAREDNA_2_DANA": "Önümüzdeki 7 gün",
+        "NIJE_HITNO": "Acil değil"
       },
       "urgencyHint": {
-        "HITNO_DANAS": "Talebiniz hemen ?ncelikli da??t?ma gider.",
-        "U_NAREDNA_2_DANA": "?o?u acil onar?m i?in yeterince h?zl?d?r.",
-        "NIJE_HITNO": "Planl? i?ler ve esnek zamanlar i?in uygundur."
+        "HITNO_DANAS": "Talebiniz hemen öncelikli dağıtıma gider.",
+        "U_NAREDNA_2_DANA": "Çoğu acil onarım için yeterince hızlıdır.",
+        "NIJE_HITNO": "Planlı işler ve esnek zamanlar için uygundur."
       }
     },
     "guestLink": {
-      "title": "Talep takibi i?in kaydedilmi? ?zel bir ba?lant?n?z var",
+      "title": "Talep takibi için kaydedilmiş özel bir bağlantınız var",
       "savedAt": "Kaydedildi: {date}.",
       "savedOnDevice": "Bu cihazda kaydedildi.",
-      "continueHint": "Kald???n?z yerden hemen devam edebilirsiniz.",
+      "continueHint": "Kaldığınız yerden hemen devam edebilirsiniz.",
       "continueButton": "Talep takibine devam et",
-      "removeButton": "Kaydedilmi? ba?lant?y? kald?r"
+      "removeButton": "Kaydedilmiş bağlantıyı kaldır"
     }
   },
   "seo": {
@@ -514,15 +514,15 @@
     "androidStepsTitle": "Android'e nasil yuklenir",
     "updateAvailable": "Uygulamanin yeni surumu mevcut.",
     "update": "Guncelle",
-    "whyNoInstall": "Neden ?Y?kle?yi g?remiyorum?",
-    "notifForHandymanOnly": "Yeni i? bildirimleri, usta olarak giri? yapt?ktan sonra usta panelinde kullan?labilir.",
-    "loginForNotifications": "Bildirimler i?in giri? yap",
-    "pushUnavailable": "Push bildirimleri ?u anda bu ortamda kullan?lam?yor (yap?land?rma).",
-    "enableLaterPrefix": "Push'u daha sonra ?uradan a?abilirsiniz:",
-    "adminArea": "y?netim",
+    "whyNoInstall": "Neden „Yükle” düğmesini göremiyorum?",
+    "notifForHandymanOnly": "Yeni iş bildirimleri, usta olarak giriş yaptıktan sonra usta panelinde kullanılabilir.",
+    "loginForNotifications": "Bildirimler için giriş yap",
+    "pushUnavailable": "Push bildirimleri şu anda bu ortamda kullanılamıyor (yapılandırma).",
+    "enableLaterPrefix": "Push'u daha sonra şuradan açabilirsiniz:",
+    "adminArea": "yönetim",
     "orIn": "veya",
     "notificationsArea": "bildirimler",
-    "handymanArea": "usta b?l?m?"
+    "handymanArea": "usta bölümü"
   },
   "emailPush": {
     "newRequestTitle": "Yeni is talebi",
