@@ -290,7 +290,12 @@
         "HITNO_DANAS": "Your request goes to priority distribution immediately.",
         "U_NAREDNA_2_DANA": "Fast enough for most urgent fixes.",
         "NIJE_HITNO": "Best for planned work and flexible timing."
-      }
+      },
+      "noAccountChip1": "No sign-up",
+      "noAccountChip2": "Free",
+      "noAccountChip3": "Replies from local tradespeople",
+      "haveAccount": "Have an account?",
+      "loginLink": "Sign in"
     },
     "guestLink": {
       "title": "You have a saved private request tracking link",

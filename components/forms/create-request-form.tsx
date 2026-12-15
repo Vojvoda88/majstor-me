@@ -16,7 +16,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { REQUEST_CREATE_CATEGORY_CHOICES, URGENCY_OPTIONS, CITIES } from "@/lib/constants";
 import { displayLabelForRequestCategory } from "@/lib/categories";
@@ -269,11 +268,7 @@ export function CreateRequestForm({ initialCategory, initialCity }: CreateReques
     <>
       <Card className="w-full overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-marketplace">
         <CardHeader className="border-b border-slate-100/80 bg-gradient-to-r from-slate-50/80 to-white px-5 py-5 sm:px-8 sm:py-6">
-          <p className="text-[13px] font-semibold leading-snug text-slate-700 md:text-sm">
-            {copy("request.create.subheading", "Majstori u vašem području dobijaju vaš zahtjev odmah nakon slanja.")}
-          </p>
-          <CardTitle className="mt-3 font-display text-lg text-brand-navy sm:text-xl">{copy("request.create.heading", "Podaci za zahtjev")}</CardTitle>
-          <CardDescription className="mt-1.5 text-sm text-slate-600">
+          <CardDescription className="text-sm text-slate-600">
             {copy("request.create.stepLabel", "Korak")} {step} {copy("request.create.stepOf", "od")} 3 — {copy("request.create.requiredFields", "polja označena (*) su obavezna.")}
           </CardDescription>
           <div className="mt-4 flex items-center justify-center gap-2" aria-hidden>

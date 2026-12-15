@@ -290,7 +290,12 @@
         "HITNO_DANAS": "Talebiniz hemen öncelikli dağıtıma gider.",
         "U_NAREDNA_2_DANA": "Çoğu acil onarım için yeterince hızlıdır.",
         "NIJE_HITNO": "Planlı işler ve esnek zamanlar için uygundur."
-      }
+      },
+      "noAccountChip1": "Kayıt gerekmez",
+      "noAccountChip2": "Ücretsiz",
+      "noAccountChip3": "Şehrinizdeki ustalardan yanıt",
+      "haveAccount": "Hesabınız var mı?",
+      "loginLink": "Giriş yap"
     },
     "guestLink": {
       "title": "Talep takibi için kaydedilmiş özel bir bağlantınız var",

@@ -211,7 +211,7 @@
       "metadataTitle": "Zatraži majstora",
       "metadataDescription": "Pošaljite zahtjev i pronađite majstora u Crnoj Gori.",
       "heading": "Zatraži majstora",
-      "subheading": "Besplatno za vas. Opišite posao što jasnije — jedan zahtjev umjesto više poziva. Administrator prvo pregleda zahtjev, zatim se javljaju majstori kojima posao odgovara.",
+      "subheading": "Opišite posao, grad i ostavite broj telefona. Zahtjev provjerimo i šaljemo majstorima kojima posao odgovara.",
       "recommended": "Preporučeno",
       "openAccountTitle": "Otvorite nalog prije slanja (opciono)",
       "openAccountDescription": "Nije obavezno, ali je lakše da kasnije pratite zahtjev, ponude i status na jednom mjestu.",
@@ -265,7 +265,7 @@
       },
       "placeholders": {
         "title": "Npr. curenje slavine u kuhinji",
-        "description": "Šta treba uraditi, gde, rok ako je bitan. Što jasnije — to bolje ponude.",
+        "description": "Šta treba uraditi, gdje, rok ako je bitan. Što jasnije — to bolje ponude.",
         "address": "Ulica i broj, ako želite",
         "name": "Ime",
         "optional": "Opciono"
@@ -290,13 +290,18 @@
         "HITNO_DANAS": "Objava odmah ide na prioritetnu distribuciju.",
         "U_NAREDNA_2_DANA": "Dovoljno brzo za većinu hitnih popravki.",
         "NIJE_HITNO": "Za planirane radove i fleksibilne termine."
-      }
+      },
+      "noAccountChip1": "Bez registracije",
+      "noAccountChip2": "Besplatno",
+      "noAccountChip3": "Odgovor majstora iz vašeg grada",
+      "haveAccount": "Imate nalog?",
+      "loginLink": "Prijavite se"
     },
     "guestLink": {
       "title": "Imate sačuvan privatni link za praćenje zahtjeva",
       "savedAt": "Sačuvano: {date}.",
       "savedOnDevice": "Sačuvano na ovom uređaju.",
-      "continueHint": "Možete odmah nastaviti gde ste stali.",
+      "continueHint": "Možete odmah nastaviti gdje ste stali.",
       "continueButton": "Nastavi praćenje zahtjeva",
       "removeButton": "Ukloni sačuvani link"
     }

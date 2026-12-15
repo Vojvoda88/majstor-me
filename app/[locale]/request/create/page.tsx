@@ -80,26 +80,24 @@ export default async function CreateRequestPage(props: {
           </p>
         </header>
         {!session?.user?.id && (
-          <div className="mb-5 rounded-[1.35rem] border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-slate-50 p-4 shadow-[0_16px_38px_-28px_rgba(15,23,42,0.28)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-700">{t(locale, "request.create.recommended", "Preporučeno")}</p>
-            <h2 className="mt-1.5 font-display text-lg font-bold text-slate-900">{t(locale, "request.create.openAccountTitle", "Otvorite nalog prije slanja (opciono)")}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {t(locale, "request.create.openAccountDescription", "Nije obavezno, ali je lakše da kasnije pratite zahtjev, ponude i status na jednom mjestu.")}
+          <div className="mb-5 flex flex-col gap-3">
+            <ul className="flex flex-wrap gap-2" aria-label="Prednosti">
+              {["noAccountChip1", "noAccountChip2", "noAccountChip3"].map((key, i) => (
+                <li
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[13px] font-semibold text-emerald-800"
+                >
+                  <span aria-hidden>✓</span>
+                  {t(locale, `request.create.${key}`, ["Bez registracije", "Besplatno", "Odgovor majstora iz vašeg grada"][i])}
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm text-slate-600">
+              {t(locale, "request.create.haveAccount", "Imate nalog?")}{" "}
+              <Link href="/login?callbackUrl=%2Frequest%2Fcreate" className="font-semibold text-[#2563EB] underline-offset-2 hover:underline">
+                {t(locale, "request.create.loginLink", "Prijavite se")}
+              </Link>
             </p>
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-              <Link
-                href="/register"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1d4ed8]"
-              >
-                {t(locale, "request.create.register", "Registruj se")}
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-              >
-                {t(locale, "request.create.alreadyHaveAccount", "Već imam nalog")}
-              </Link>
-            </div>
           </div>
         )}
         {!session?.user?.id && <GuestRequestReturnCard />}

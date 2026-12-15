@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { stripLocalePrefix } from "@/lib/i18n/config";
 
 const ServiceWorkerRegister = dynamic(
   () => import("@/components/pwa/service-worker-register").then((m) => m.ServiceWorkerRegister),
@@ -25,6 +27,9 @@ const GlobalRequestStickyCta = dynamic(
  */
 export function DeferredGlobalUi() {
   const [ready, setReady] = useState(false);
+  const pathname = usePathname() || "/";
+  /** Na formularu zahtjeva ništa ne smije da prekriva polja (install popup, jezik). */
+  const isRequestForm = stripLocalePrefix(pathname).startsWith("/request/create");
 
   useEffect(() => {
     let cancelled = false;
@@ -57,8 +62,8 @@ export function DeferredGlobalUi() {
       {ready ? (
         <>
           <ServiceWorkerRegister />
-          <InstallCTA />
-          <LanguageSwitcher />
+          {isRequestForm ? null : <InstallCTA />}
+          {isRequestForm ? null : <LanguageSwitcher />}
         </>
       ) : null}
     </>
