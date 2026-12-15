@@ -32,12 +32,7 @@ export async function POST(request: Request) {
     }
 
     const session = await auth();
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { ok: false, error: "Morate biti prijavljeni" },
-        { status: 401 }
-      );
-    }
+    const userId = session?.user?.id ?? null;
 
     if (!isStorageConfigured()) {
       return NextResponse.json(
@@ -67,6 +62,21 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    // Gost (bez naloga) smije samo slike za zahtjev, uz strožije ograničenje po IP-u.
+    if (!userId) {
+      if (type !== "request") {
+        return NextResponse.json({ ok: false, error: "Morate biti prijavljeni" }, { status: 401 });
+      }
+      const guestKey = `upload:guest:${ip}`;
+      if (isRateLimited(guestKey, 12, 60 * 60 * 1000)) {
+        return NextResponse.json(
+          { ok: false, error: "Previše slika. Pokušajte kasnije." },
+          { status: 429, headers: { "Retry-After": String(getRetryAfterSeconds(guestKey)) } }
+        );
+      }
+    }
+    const owner = userId ?? "guest";
 
     if (file.size > MAX_IMAGE_SIZE_BYTES) {
       return NextResponse.json(
@@ -100,10 +110,10 @@ export async function POST(request: Request) {
     const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
     const path =
       type === "avatar"
-        ? `avatars/${session.user.id}/${filename}`
+        ? `avatars/${owner}/${filename}`
         : type === "request"
-          ? `requests/${session.user.id}/${filename}`
-          : `gallery/${session.user.id}/${filename}`;
+          ? `requests/${owner}/${filename}`
+          : `gallery/${owner}/${filename}`;
 
     const result = await uploadImage(buffer, effectiveMime, path);
 

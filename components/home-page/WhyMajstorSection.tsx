@@ -1,74 +1,91 @@
-import { Clock3, MapPin, Sparkles } from "lucide-react";
+import { Clock3, ShieldCheck, Wallet, HardHat } from "lucide-react";
+import { Reveal } from "./reveal";
 
 const BENEFITS = [
   {
-    id: "01",
-    title: "Tačno za vaš grad i vrstu posla",
-    body: "Zahtjev vide oni kojima odgovara lokacija i usluga koju tražite.",
-    icon: MapPin,
-  },
-  {
-    id: "02",
     title: "Štedite vrijeme",
-    body: "Prestanite zvati redom — objavite jednom i sačekajte ponude.",
+    body: "Ne tražite brojeve i ne zovete redom. Opišete posao jednom — majstori se javljaju vama.",
     icon: Clock3,
   },
   {
-    id: "03",
-    title: "Besplatno za korisnike",
-    body: "Objava zahtjeva je besplatna. Vi birate koju ponudu želite.",
-    icon: Sparkles,
+    title: "Besplatno za vas",
+    body: "Slanje zahtjeva ne košta ništa. Cijenu i termin dogovarate direktno sa majstorom.",
+    icon: Wallet,
+  },
+  {
+    title: "Provjereni profili",
+    body: "Profile pregledamo prije objave. Vidite usluge, gradove, slike radova i ocjene drugih.",
+    icon: ShieldCheck,
   },
 ];
 
-export function WhyMajstorSection() {
+export function WhyMajstorSection({
+  handymenCount,
+  categoriesCount,
+  citiesCount,
+}: {
+  handymenCount: number;
+  categoriesCount: number;
+  citiesCount: number;
+}) {
+  const roundedHandymen = handymenCount >= 20 ? `${Math.floor(handymenCount / 10) * 10}+` : String(handymenCount);
+  const stats = [
+    { value: roundedHandymen, label: "majstora na platformi" },
+    { value: String(categoriesCount), label: "vrsta usluga" },
+    { value: `${citiesCount}`, label: "gradova u Crnoj Gori" },
+    { value: "0 €", label: "za slanje zahtjeva" },
+  ];
+
   return (
-    <section className="relative py-10 md:py-20">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.95fr)] lg:gap-10 xl:gap-14 lg:items-start">
-        <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200/90 bg-gradient-to-br from-slate-800 via-brand-navy to-[#152a45] p-8 text-white shadow-[0_24px_56px_-28px_rgba(10,22,40,0.22)] md:p-10 lg:p-12">
-          <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-sky-400/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-12 h-56 w-56 rounded-full bg-amber-400/12 blur-3xl" />
-          <p className="relative text-[11px] font-bold uppercase tracking-[0.28em] text-blue-200/90">ZAŠTO MARKETPLACE</p>
-          <h2 className="relative mt-4 font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl lg:text-[2.5rem]">
-            Zašto BrziMajstor.ME?
-          </h2>
-          <p className="relative mt-4 max-w-lg text-[15px] leading-relaxed text-slate-100/95 sm:mt-6 md:text-base">
-            Prestanite zvati redom. Objavite jednom i sačekajte ponude.
+    <section className="relative py-12 md:py-24">
+      <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+        <Reveal>
+          <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-amber-600">
+            <HardHat className="h-4 w-4" aria-hidden />
+            Zašto mi
           </p>
-          <div className="relative mt-8 grid gap-2.5 border-t border-white/10 pt-8 sm:grid-cols-2 sm:gap-3 md:mt-10 md:pt-10">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 backdrop-blur-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/90">JEDNOSTAVNO</p>
-              <p className="mt-2 text-sm font-semibold leading-snug">Jedan zahtjev umjesto više poziva</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4 backdrop-blur-sm">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/90">BESPLATNO</p>
-              <p className="mt-2 text-sm font-semibold leading-snug">Objava zahtjeva je besplatna</p>
-            </div>
-          </div>
-        </div>
+          <h2 className="mt-3 font-display text-[2rem] font-bold leading-[1.1] tracking-tight text-brand-navy sm:text-5xl">
+            Pravi majstor,{" "}
+            <span className="relative whitespace-nowrap">
+              bez muke
+              <svg className="absolute -bottom-2 left-0 h-3 w-full text-amber-400" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden>
+                <path d="M2 9 C 50 2, 150 2, 198 8" stroke="currentColor" strokeWidth="5" fill="none" strokeLinecap="round" />
+              </svg>
+            </span>
+            .
+          </h2>
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-slate-600 sm:text-lg">
+            BrziMajstor.ME spaja ljude kojima treba posao sa majstorima širom Crne Gore — brzo, besplatno i bez
+            posrednika.
+          </p>
+        </Reveal>
 
-        <ul className="grid gap-3.5 md:grid-cols-2 md:gap-5 lg:grid-cols-1 xl:grid-cols-2">
-          {BENEFITS.map(({ id, title, body, icon: Icon }) => (
-            <li
-              key={id}
-              className="rounded-2xl border border-slate-100/90 bg-white p-5 shadow-[0_12px_40px_-20px_rgba(10,22,40,0.1)] ring-1 ring-slate-50 md:p-7 lg:p-8"
-            >
-              <div className="flex gap-4 md:gap-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-white shadow-md md:h-14 md:w-14 md:rounded-2xl">
-                  <Icon className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400">Prednost {id}</p>
-                  <h3 className="mt-2 font-display text-lg font-bold text-brand-navy md:text-xl">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 md:text-[15px]">{body}</p>
-                </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 90}>
+              <div className="relative h-full overflow-hidden rounded-2xl bg-brand-navy p-5 text-white shadow-[0_22px_50px_-28px_rgba(10,22,40,0.85)] sm:p-6">
+                <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-amber-400/15 blur-xl" aria-hidden />
+                <p className="font-display text-3xl font-extrabold tracking-tight text-amber-400 sm:text-4xl">{s.value}</p>
+                <p className="mt-1 text-[13px] font-semibold leading-snug text-slate-300 sm:text-sm">{s.label}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
-        </ul>
+        </div>
       </div>
+
+      <ul className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-5">
+        {BENEFITS.map(({ title, body, icon: Icon }, i) => (
+          <Reveal as="li" key={title} delay={i * 110}>
+            <div className="group h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_14px_40px_-26px_rgba(10,22,40,0.35)] transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-[0_24px_50px_-26px_rgba(245,158,11,0.45)] md:p-7">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700 transition group-hover:bg-amber-400 group-hover:text-brand-navy">
+                <Icon className="h-6 w-6" strokeWidth={2.1} aria-hidden />
+              </span>
+              <h3 className="mt-4 font-display text-lg font-bold text-brand-navy md:text-xl">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 md:text-[15px]">{body}</p>
+            </div>
+          </Reveal>
+        ))}
+      </ul>
     </section>
   );
 }

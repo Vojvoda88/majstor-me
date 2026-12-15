@@ -151,3 +151,135 @@ html {
     opacity: 1;
   }
 }
+
+/* ===== BrziMajstor — zanatski vizuelni sistem (2026-12) ===== */
+@layer utilities {
+  /* Tamna „nacrt“ pozadina: navy + fina mreža kao tehnički crtež */
+  .bg-blueprint {
+    background-color: #0a1628;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59, 130, 246, 0.18), transparent 60%),
+      linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+      linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    background-size: 100% 100%, 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+  }
+  /* Gradilišna traka (žuto-crna) */
+  .hazard-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #f59e0b 0 14px,
+      #0a1628 14px 28px
+    );
+  }
+  /* Pun širina ekrana iz uskog kontejnera */
+  .full-bleed {
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+  .glass-dark {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .text-gradient-amber {
+    background: linear-gradient(100deg, #fde68a, #f59e0b 45%, #fbbf24);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    animation: bmShine 3.6s ease-in-out infinite;
+  }
+  .animate-float {
+    animation: bmFloat 5s ease-in-out infinite;
+  }
+  .animate-ping-slow {
+    animation: bmPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .animate-dash {
+    stroke-dasharray: 6 8;
+    animation: bmDash 1.6s linear infinite;
+  }
+  /* Reveal pri skrolu (components/home-page/reveal.tsx) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .reveal.is-visible {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .btn-shine::after,
+    .animate-float,
+    .animate-ping-slow,
+    .animate-dash {
+      animation: none;
+    }
+  }
+}
+
+@keyframes bmShine {
+  0%, 55% { transform: translateX(-120%) skewX(-20deg); }
+  80%, 100% { transform: translateX(220%) skewX(-20deg); }
+}
+@keyframes bmFloat {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+@keyframes bmPing {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes bmDash {
+  to { stroke-dashoffset: -28; }
+}
+
+/* Metar-traka, papir naloga, marquee */
+@layer utilities {
+  .tape-measure {
+    background-color: #fbbf24;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(10, 22, 40, 0.85) 0 2px, transparent 2px 60px),
+      repeating-linear-gradient(90deg, rgba(10, 22, 40, 0.55) 0 1px, transparent 1px 12px),
+      linear-gradient(180deg, #fcd34d, #f59e0b);
+    background-size: 100% 16px, 100% 9px, 100% 100%;
+    background-repeat: repeat-x, repeat-x, no-repeat;
+    background-position: 0 0, 0 0, 0 0;
+  }
+  .paper-order {
+    background-color: #fffdf7;
+    background-image:
+      linear-gradient(rgba(59, 130, 246, 0.07) 1px, transparent 1px);
+    background-size: 100% 28px;
+  }
+  .animate-marquee {
+    animation: bmMarquee 28s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee { animation: none; }
+  }
+}
+@keyframes bmMarquee {
+  to { transform: translateX(-50%); }
+}

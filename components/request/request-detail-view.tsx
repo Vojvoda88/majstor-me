@@ -25,6 +25,8 @@ import { MapPin, Calendar, User, MessageCircle, MessageCircleMore } from "lucide
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import type { RequestDetailPayload } from "@/lib/requests/request-detail-include";
 import { viberHref, whatsappHref } from "@/lib/contact-links";
+import { HandymanQuickMessage } from "@/components/request/handyman-quick-message";
+import { getSiteUrl } from "@/lib/site-url";
 import { RequestOwnerFollowUp } from "@/components/user/request-owner-follow-up";
 import { shouldShowOwnerFollowUp } from "@/lib/request-follow-up";
 import { headers } from "next/headers";
@@ -310,38 +312,19 @@ export async function RequestDetailView({
                     </a>
                   </p>
                 )}
-                {session?.user?.role === "HANDYMAN" &&
-                  !isOwner &&
-                  handymanUnlocked &&
-                  (req.requesterViberPhone || req.requesterWhatsappPhone) && (
-                    <div className="mt-4 flex flex-col gap-3 border-t border-slate-200/80 pt-4 sm:flex-row sm:flex-wrap">
-                      <p className="w-full text-xs font-medium text-slate-600">
-                      {t(locale, "requestDetail.quickContact", "Brzi kontakt klijenta prije ili uz slanje ponude:")}
-                      </p>
-                      {req.requesterViberPhone && (
-                        <a
-                          href={viberHref(req.requesterViberPhone)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#7360F2] px-4 text-sm font-semibold text-white transition hover:bg-[#6350E0] sm:min-w-[200px] sm:flex-initial"
-                        >
-                          <MessageCircleMore className="h-5 w-5 shrink-0" />
-                          {t(locale, "requestDetail.viberUser", "Viber korisniku")}
-                        </a>
-                      )}
-                      {req.requesterWhatsappPhone && (
-                        <a
-                          href={whatsappHref(req.requesterWhatsappPhone)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-sm font-semibold text-white transition hover:bg-[#20BD5A] sm:min-w-[200px] sm:flex-initial"
-                        >
-                          <MessageCircle className="h-5 w-5 shrink-0" />
-                          {t(locale, "requestDetail.whatsappUser", "WhatsApp korisniku")}
-                        </a>
-                      )}
-                    </div>
-                  )}
+                {session?.user?.role === "HANDYMAN" && !isOwner && handymanUnlocked ? (
+                  <HandymanQuickMessage
+                    customerName={req.requesterName ?? null}
+                    handymanName={session.user.name ?? null}
+                    category={req.category}
+                    title={req.title ?? req.category}
+                    city={req.city}
+                    link={`${getSiteUrl()}/request/${req.id}`}
+                    phone={req.requesterPhone ?? null}
+                    viberPhone={req.requesterViberPhone ?? null}
+                    whatsappPhone={req.requesterWhatsappPhone ?? null}
+                  />
+                ) : null}
               </div>
             </div>
           )}

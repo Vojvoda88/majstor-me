@@ -31,6 +31,8 @@ export const CITY_COORDS: Record<string, CityCoords> = {
   "Plužine": { lat: 43.153, lng: 18.839 },
   Gusinje: { lat: 42.562, lng: 19.834 },
   Tuzi: { lat: 42.366, lng: 19.331 },
+  Zeta: { lat: 42.335, lng: 19.229 },
+  Petnjica: { lat: 42.909, lng: 19.964 },
 };
 
 export const DEFAULT_COORDS: CityCoords = { lat: 42.4411, lng: 19.2636 };
