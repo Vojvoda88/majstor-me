@@ -12,10 +12,12 @@ import { usePublicCta } from "@/hooks/use-public-cta";
 type Props = {
   initialItems: PublicHandymanListItem[];
   total: number;
+  /** Ukupan broj majstora za prikaz (može biti veći od učitane liste). */
+  allCount?: number;
   pageSize?: number;
 };
 
-export function FeaturedHandymenSection({ initialItems, total, pageSize = 6 }: Props) {
+export function FeaturedHandymenSection({ initialItems, total, allCount, pageSize = 6 }: Props) {
   const { primaryCta } = usePublicCta();
   const [items, setItems] = useState(initialItems);
   const [page, setPage] = useState(1);
@@ -180,7 +182,7 @@ export function FeaturedHandymenSection({ initialItems, total, pageSize = 6 }: P
               <ChevronRight className="h-6 w-6" strokeWidth={2.6} aria-hidden />
             </button>
             <p className="mt-1 text-center text-xs font-semibold text-slate-500 sm:hidden">
-              {items.length} od {total} majstora · prevucite ili dodirnite strelicu
+              {items.length} od {Math.max(total, allCount ?? 0)} majstora · prevucite ili dodirnite strelicu
             </p>
           </div>
 

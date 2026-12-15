@@ -71,6 +71,17 @@ async function getServiceCounts(): Promise<Record<string, number>> {
   }
 }
 
+/** Isti broj majstora kao na vrhu strane (svi aktivni u javnom katalogu). */
+async function getHandymanTotal(fallback: number): Promise<number> {
+  try {
+    const { prisma } = await import("@/lib/db");
+    const { prismaWhereUserActiveHandymanForPublicCatalog } = await import("@/lib/handyman-truth");
+    return await prisma.user.count({ where: prismaWhereUserActiveHandymanForPublicCatalog() });
+  } catch {
+    return fallback;
+  }
+}
+
 export default async function HomePage({
   params,
 }: {
@@ -85,6 +96,7 @@ export default async function HomePage({
     city: null,
   });
   const serviceCounts = await getServiceCounts();
+  const handymanTotal = await getHandymanTotal(featuredPage.total);
   const structuredData = buildHomeJsonLdGraph(FAQ_ITEMS);
   return (
     <main className="relative isolate min-h-screen overflow-x-clip pb-8 md:pb-16 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(ellipse_90%_60%_at_50%_-10%,rgba(29,78,216,0.06),transparent_55%)]">
@@ -94,9 +106,9 @@ export default async function HomePage({
       <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-5 md:px-6 md:pb-16">
         <HowItWorksForUsers />
         <HowItWorksForHandymen startBonusCredits={startBonusCredits} contactsFree={!isCreditsRequired()} />
-        <FeaturedHandymenSection initialItems={featuredPage.items} total={featuredPage.total} pageSize={6} />
+        <FeaturedHandymenSection initialItems={featuredPage.items} total={featuredPage.total} allCount={handymanTotal} pageSize={6} />
         <WhyMajstorSection
-          handymenCount={featuredPage.total}
+          handymenCount={handymanTotal}
           categoriesCount={ACTIVE_PUBLIC_CATEGORY_COUNT}
           citiesCount={HOMEPAGE_CITIES.length}
         />
