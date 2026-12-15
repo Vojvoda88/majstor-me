@@ -42,11 +42,24 @@ export default async function AdminDashboardPage() {
     offersCount,
     contactUnlocksCount,
     reportsPending,
-    creditsToday,
-    creditsWeek,
-    creditsMonth,
     requestsByDay,
   } = data;
+
+  // Zahtjevi zadnjih 14 dana kojima još niko nije otvorio kontakt — tu admin šalje majstorima sa svog broja.
+  const { prisma } = await import("@/lib/db");
+  const unanswered = await prisma.request
+    .findMany({
+      where: {
+        deletedAt: null,
+        status: "OPEN",
+        createdAt: { gte: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) },
+        contactUnlocks: { none: {} },
+      },
+      select: { id: true, title: true, category: true, city: true, createdAt: true, urgency: true },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    })
+    .catch(() => []);
 
   const requestsByDaySafe = Array.isArray(requestsByDay) ? requestsByDay : [];
   const maxBar = Math.max(1, ...requestsByDaySafe.map((d) => d.count));
@@ -64,9 +77,6 @@ export default async function AdminDashboardPage() {
     { label: "Poslane ponude", value: offersCount, href: "/admin/offers" },
     { label: "Otključanja kontakta", value: contactUnlocksCount, href: "/admin/credits" },
     { label: "Prijave na čekanju", value: reportsPending, href: "/admin/moderation" },
-    { label: "Prihod od kredita danas", value: creditsToday, sub: "otključanja", href: "/admin/credits" },
-    { label: "Prihod ove sedmice", value: creditsWeek, sub: "transakcije", href: "/admin/credits" },
-    { label: "Prihod ovog meseca", value: creditsMonth, sub: "transakcije", href: "/admin/credits" },
   ];
 
   return (
@@ -75,6 +85,33 @@ export default async function AdminDashboardPage() {
         title="Početak"
         description="Pregled platforme i ključnih metrika"
       />
+
+      <section className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold text-slate-900">Zahtjevi bez odgovora ({unanswered.length})</h2>
+          <span className="text-xs text-slate-500">zadnjih 14 dana, niko nije uzeo kontakt</span>
+        </div>
+        {unanswered.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-600">Svaki zahtjev ima bar jednog majstora. 👍</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-amber-100">
+            {unanswered.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">{r.title ?? r.category}</p>
+                  <p className="text-xs text-slate-600">
+                    {r.category} · {r.city} · {new Date(r.createdAt).toLocaleString("sr-Latn-ME", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                    {r.urgency === "HITNO_DANAS" ? " · HITNO" : ""}
+                  </p>
+                </div>
+                <Link href={`/admin/requests/${r.id}`} className="inline-flex h-10 items-center rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white">
+                  Pošalji majstorima
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <AdminPushEntryCard />
 

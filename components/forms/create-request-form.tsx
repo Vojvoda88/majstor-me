@@ -25,6 +25,7 @@ import { createRequestAction } from "@/app/actions/create-request";
 import { cn } from "@/lib/utils";
 import { useUiLanguage } from "@/lib/i18n/ui-language";
 import { t } from "@/lib/i18n/messages";
+import { trackOncePerSession } from "@/lib/visitor-analytics";
 
 const DRAFT_STORAGE_KEY = "brzimajstor-request-draft-v1";
 
@@ -203,7 +204,19 @@ export function CreateRequestForm({ initialCategory, initialCity }: CreateReques
     return base;
   }, [urlCategory]);
 
+  // Statistika: otvorio formular / došao do koraka 2 i 3 (jednom po sesiji).
+  useEffect(() => {
+    trackOncePerSession("request_form_viewed");
+  }, []);
+  useEffect(() => {
+    if (step === 2) trackOncePerSession("request_form_step2");
+    if (step === 3) trackOncePerSession("request_form_step3");
+  }, [step]);
+
   const mutation = useMutation({
+    onError: (err: Error) => {
+      trackOncePerSession("request_submit_failed", { reason: err.message.slice(0, 120) });
+    },
     mutationFn: async (data: CreateRequestFormData) => {
       const result = await createRequestAction({ ...data, locale: language });
       if (!result.ok) {
@@ -287,6 +300,7 @@ export function CreateRequestForm({ initialCategory, initialCity }: CreateReques
           <form
             id="create-request-form"
             onSubmit={onFormSubmit}
+            onFocusCapture={() => trackOncePerSession("request_form_started")}
             className="space-y-4 sm:space-y-5"
             data-testid="create-request-form"
           >

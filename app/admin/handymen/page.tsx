@@ -14,6 +14,8 @@ import { ADMIN_HANDYMAN_LIST_SELECT } from "@/lib/admin/admin-prisma-selects";
 import type { Prisma } from "@prisma/client";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminListPagination } from "@/components/admin/admin-list-pagination";
+import { CITIES } from "@/lib/constants";
+import { viberHref, whatsappHref } from "@/lib/contact-links";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,7 @@ export default async function AdminHandymenPage({
     const statusFilter = firstQueryString(raw.status);
     const cityFilter = firstQueryString(raw.city);
     const searchQ = firstQueryString(raw.search)?.trim();
+    const categoryFilter = firstQueryString(raw.category)?.trim();
     const { page, skip, take } = adminPaginationPage(firstQueryString(raw.page), PAGE_SIZE);
 
     snapshot = {
@@ -64,14 +67,30 @@ export default async function AdminHandymenPage({
         workerStatus: statusFilter as "PENDING_REVIEW" | "ACTIVE" | "SUSPENDED" | "BANNED",
       };
     }
-    if (cityFilter) where.city = cityFilter;
+    const profileAnd: Prisma.HandymanProfileWhereInput[] = [];
+    if (cityFilter) {
+      // Grad iz profila (gdje radi), ili grad naloga.
+      where.AND = [{ OR: [{ city: cityFilter }, { handymanProfile: { is: { cities: { has: cityFilter } } } }] }];
+    }
+    if (categoryFilter) {
+      profileAnd.push({ workerCategories: { some: { category: { name: categoryFilter } } } });
+    }
+    if (profileAnd.length > 0) {
+      where.handymanProfile = { is: { ...(where.handymanProfile as Prisma.HandymanProfileWhereInput | undefined), AND: profileAnd } };
+    }
     if (searchQ) {
       where.OR = [
         { name: { contains: searchQ, mode: "insensitive" } },
         { phone: { contains: searchQ, mode: "insensitive" } },
         { email: { contains: searchQ, mode: "insensitive" } },
+        { handymanProfile: { is: { viberPhone: { contains: searchQ } } } },
+        { handymanProfile: { is: { whatsappPhone: { contains: searchQ } } } },
       ];
     }
+
+    const categoryOptions = await prisma.category
+      .findMany({ select: { name: true }, orderBy: { name: "asc" } })
+      .catch(() => [] as { name: string }[]);
 
     let handymen;
     let total: number;
@@ -103,6 +122,7 @@ export default async function AdminHandymenPage({
     if (statusFilter) baseQuery.set("status", statusFilter);
     if (cityFilter) baseQuery.set("city", cityFilter);
     if (searchQ) baseQuery.set("search", searchQ);
+    if (categoryFilter) baseQuery.set("category", categoryFilter);
     const queryStr = baseQuery.toString();
     const pageLink = (p: number) => `/admin/handymen${queryStr ? `?${queryStr}&page=${p}` : `?page=${p}`}`;
 
@@ -113,6 +133,35 @@ export default async function AdminHandymenPage({
           description="Upravljanje majstorima platforme"
           meta={`Ukupno: ${total}`}
         />
+
+        <form method="get" action="/admin/handymen" className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-[1fr_auto_auto_auto]">
+          {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+          <input
+            type="search"
+            name="search"
+            defaultValue={searchQ ?? ""}
+            placeholder="Traži: ime, telefon, email"
+            className="h-11 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-400"
+          />
+          <select name="city" defaultValue={cityFilter ?? ""} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+            <option value="">Svi gradovi</option>
+            {CITIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+          <select name="category" defaultValue={categoryFilter ?? ""} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+            <option value="">Sve usluge</option>
+            {categoryOptions.map((c) => (
+              <option key={c.name} value={c.name}>{c.name}</option>
+            ))}
+          </select>
+          <div className="flex gap-2">
+            <button type="submit" className="h-11 flex-1 rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white">Traži</button>
+            {(searchQ || cityFilter || categoryFilter) && (
+              <Link href="/admin/handymen" className="inline-flex h-11 items-center rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700">Očisti</Link>
+            )}
+          </div>
+        </form>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-[#64748B]">Status:</span>
@@ -178,8 +227,22 @@ export default async function AdminHandymenPage({
                         Čeka admin pregled profila prije javne objave.
                       </p>
                     )}
-                    <div className="mt-3">
-                      <Link href={`/admin/handymen/${h.id}`} className="text-sm font-medium text-[#2563EB] hover:underline">
+                    {hp.workerCategories.length > 0 && (
+                      <p className="mt-2 line-clamp-2 text-xs text-slate-600">
+                        {hp.workerCategories.map((w) => w.category.name).join(" · ")}
+                      </p>
+                    )}
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      {h.phone && (
+                        <a href={`tel:${h.phone}`} className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700">Pozovi</a>
+                      )}
+                      {(hp.viberPhone || h.phone) && (
+                        <a href={viberHref(hp.viberPhone || h.phone || "")} className="inline-flex h-9 items-center rounded-lg bg-[#7360f2] px-3 text-xs font-bold text-white">Viber</a>
+                      )}
+                      {(hp.whatsappPhone || h.phone) && (
+                        <a href={whatsappHref(hp.whatsappPhone || h.phone || "")} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg bg-[#25D366] px-3 text-xs font-bold text-white">WhatsApp</a>
+                      )}
+                      <Link href={`/admin/handymen/${h.id}`} className="ml-auto text-sm font-medium text-[#2563EB] hover:underline">
                         Detalji
                       </Link>
                     </div>

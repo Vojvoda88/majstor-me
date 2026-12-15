@@ -13,13 +13,11 @@ import {
   type AdminNavSection,
 } from "@/components/admin/admin-nav-config";
 
-const SECTION_ORDER: AdminNavSection[] = ["pregled", "moderacija", "operativa", "sadrzaj"];
+const SECTION_ORDER: AdminNavSection[] = ["glavno", "ostalo"];
 
 const SECTION_TITLES: Record<AdminNavSection, string> = {
-  pregled: "Pregled",
-  moderacija: "Moderacija",
-  operativa: "Operativa",
-  sadrzaj: "Sadržaj i podešavanja",
+  glavno: "Glavno",
+  ostalo: "Ostalo",
 };
 
 type SidebarProps = {
@@ -118,12 +116,21 @@ export function AdminSidebar({ adminRole, pendingReview, mobileOpen = false, onC
         </div>
         <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 lg:px-4" aria-label="Admin navigacija">
           <div className="flex flex-col gap-5">
-            {itemsBySection.map(({ section, title, items }) => (
-              <div key={section}>
-                <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#94A3B8]">{title}</p>
-                <ul className="space-y-1">{items.map((item) => renderItem(item))}</ul>
-              </div>
-            ))}
+            {itemsBySection.map(({ section, title, items }) =>
+              section === "ostalo" ? (
+                <details key={section} open={items.some((i) => pathname === i.href || pathname.startsWith(i.href + "/"))}>
+                  <summary className="mb-2 cursor-pointer select-none px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#94A3B8]">
+                    {title} ({items.length})
+                  </summary>
+                  <ul className="space-y-1">{items.map((item) => renderItem(item))}</ul>
+                </details>
+              ) : (
+                <div key={section}>
+                  <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#94A3B8]">{title}</p>
+                  <ul className="space-y-1">{items.map((item) => renderItem(item))}</ul>
+                </div>
+              )
+            )}
           </div>
         </nav>
       </div>

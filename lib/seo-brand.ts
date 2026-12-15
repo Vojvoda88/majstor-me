@@ -5,7 +5,7 @@
 
 /** Kratak slogan (JSON-LD, PWA manifest po želji) */
 export const SEO_BRAND_SLOGAN =
-  "Jedan zahtjev — majstori iz vašeg grada odgovaraju ponudama.";
+  "Jedan zahtjev — javljaju se majstori kojima posao odgovara.";
 
 /** Hero na / i OG/Twitter preview — isti ton, jedan izvor. */
 export const SEO_HERO_HEADLINE = "Treba vam majstor danas?";

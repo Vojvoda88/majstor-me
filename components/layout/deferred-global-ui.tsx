@@ -16,6 +16,10 @@ const LanguageSwitcher = dynamic(
   () => import("@/components/layout/google-translate").then((m) => m.LanguageSwitcher),
   { ssr: false }
 );
+const SiteVisitTracker = dynamic(
+  () => import("@/components/analytics/site-visit-tracker").then((m) => m.SiteVisitTracker),
+  { ssr: false }
+);
 const GlobalRequestStickyCta = dynamic(
   () => import("@/components/layout/GlobalRequestStickyCta").then((m) => m.GlobalRequestStickyCta),
   { ssr: false }
@@ -62,6 +66,7 @@ export function DeferredGlobalUi() {
       {ready ? (
         <>
           <ServiceWorkerRegister />
+          <SiteVisitTracker />
           {isRequestForm ? null : <InstallCTA />}
           {isRequestForm ? null : <LanguageSwitcher />}
         </>

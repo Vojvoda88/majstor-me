@@ -16,6 +16,13 @@ const VALID_EVENTS: FunnelEventType[] = [
   "credit_purchase_started",
   "credit_purchase_success",
   "offer_sent_after_unlock",
+  "site_visit",
+  "request_form_viewed",
+  "request_form_started",
+  "request_form_step2",
+  "request_form_step3",
+  "request_submit_failed",
+  "handyman_register_viewed",
 ];
 
 export async function POST(request: Request) {

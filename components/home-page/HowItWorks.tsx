@@ -210,7 +210,7 @@ export function HowItWorksForUsers() {
           {t(locale, "home.howUsers.title", "Kako radi za korisnike")}
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-[15px] font-medium leading-relaxed text-slate-600 sm:text-base md:text-lg">
-          {t(locale, "home.howUsers.subtitle", "Jedan kratki zahtjev — majstori iz vašeg grada odgovaraju preko platforme.")}
+          {t(locale, "home.howUsers.subtitle", "Jedan kratki zahtjev — majstori kojima posao odgovara javljaju se preko platforme.")}
         </p>
       </div>
       <div className="mx-auto mt-8 max-w-6xl md:mt-10">

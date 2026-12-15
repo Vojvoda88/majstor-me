@@ -15,6 +15,9 @@ import { hasPermission } from "@/lib/admin/permissions";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminRequestExtraCategoriesPanel } from "@/components/admin/admin-request-extra-categories-panel";
 import { MarkAgreedButton } from "./mark-agreed-button";
+import { AdminRequestOutreachPanel } from "@/components/admin/admin-request-outreach-panel";
+import { getOutreachHandymen } from "@/lib/admin/request-outreach";
+import { getSiteUrl } from "@/lib/site-url";
 import {
   canDistributeRequestToHandymen,
   getDistributionBlockMessageSr,
@@ -80,6 +83,15 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
   const canWriteRequests = hasPermission(adminRole, "requests_write");
   const canTrustSafety = hasPermission(adminRole, "trust_safety");
   const canModeratePending = req.adminStatus === "PENDING_REVIEW" || req.adminStatus == null;
+  const outreach = await getOutreachHandymen(prisma, {
+    id: req.id,
+    category: req.category,
+    city: req.city,
+    extraDistributionCategories: req.extraDistributionCategories,
+  }).catch((err) => {
+    console.error("[AdminRequestDetailSSR] outreach_failed", err);
+    return [];
+  });
 
   return (
       <div className="space-y-6">
@@ -93,6 +105,15 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
             meta={`ID: ${req.id.slice(0, 8)} · Datum: ${new Date(req.createdAt).toLocaleString("sr")}`}
           />
         </div>
+
+        <AdminRequestOutreachPanel
+          requestId={req.id}
+          category={req.category}
+          city={req.city}
+          title={req.title}
+          siteUrl={getSiteUrl()}
+          handymen={outreach}
+        />
 
         <div id="admin-extra-distribution">
           <AdminRequestExtraCategoriesPanel

@@ -19,7 +19,7 @@ const EVENT_ORDER: FunnelEventType[] = [
   "offer_sent_after_unlock",
 ];
 
-const EVENT_LABELS: Record<FunnelEventType, string> = {
+const EVENT_LABELS: Partial<Record<FunnelEventType, string>> = {
   request_created: "Zahtjev kreiran",
   lead_viewed_by_handyman: "Lead pregledan (majstor)",
   unlock_clicked: "Klik na otključaj",

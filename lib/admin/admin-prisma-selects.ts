@@ -48,7 +48,9 @@ export const ADMIN_HANDYMAN_LIST_SELECT = {
       workerStatus: true,
       verifiedStatus: true,
       creditsBalance: true,
-      workerCategories: { select: { id: true } },
+      viberPhone: true,
+      whatsappPhone: true,
+      workerCategories: { select: { id: true, category: { select: { name: true } } } },
     },
   },
   _count: {

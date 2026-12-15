@@ -88,7 +88,7 @@ export default async function CreateRequestPage(props: {
                   className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[13px] font-semibold text-emerald-800"
                 >
                   <span aria-hidden>✓</span>
-                  {t(locale, `request.create.${key}`, ["Bez registracije", "Besplatno", "Odgovor majstora iz vašeg grada"][i])}
+                  {t(locale, `request.create.${key}`, ["Bez registracije", "Besplatno", "Javljaju se majstori za vaš posao"][i])}
                 </li>
               ))}
             </ul>
