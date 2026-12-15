@@ -9,6 +9,7 @@ import {
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { isApprovedForHandymen } from "@/lib/request-approval-gates";
 import { notifyAdminsContactUnlocked } from "@/lib/admin-signals";
+import { notifyCustomerContactTaken } from "@/lib/notify-customer-contact-taken";
 import { getMaxUnlocksForCity } from "@/lib/lead-cap";
 
 export const dynamic = "force-dynamic";
@@ -174,6 +175,11 @@ export async function POST(
         category: req.category,
         city: req.city,
         requestTitle: req.title,
+      });
+      await notifyCustomerContactTaken(prisma, {
+        requestId,
+        handymanId: session.user.id,
+        handymanName: session.user.name,
       });
     }
 

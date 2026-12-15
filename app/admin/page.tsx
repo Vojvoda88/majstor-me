@@ -61,6 +61,24 @@ export default async function AdminDashboardPage() {
     })
     .catch(() => []);
 
+  // Kupci koji su rekli da im se majstor nije javio (zadnjih 14 dana) — posljednji odgovor = „ne“.
+  const { getLatestContactFeedback } = await import("@/lib/customer-contact-feedback");
+  const feedbackMap = await getLatestContactFeedback(prisma, { days: 14 }).catch(
+    () => new Map<string, { answer: "da" | "ne"; at: Date }>()
+  );
+  const noAnswerIds = Array.from(feedbackMap.entries() as Iterable<[string, { answer: string }]>)
+    .filter(([, f]) => f.answer === "ne")
+    .map(([id]) => id);
+  const notCalled = noAnswerIds.length
+    ? await prisma.request
+        .findMany({
+          where: { id: { in: noAnswerIds }, deletedAt: null },
+          select: { id: true, title: true, category: true, city: true, requesterName: true, requesterPhone: true },
+          take: 20,
+        })
+        .catch(() => [])
+    : [];
+
   const requestsByDaySafe = Array.isArray(requestsByDay) ? requestsByDay : [];
   const maxBar = Math.max(1, ...requestsByDaySafe.map((d) => d.count));
 
@@ -112,6 +130,32 @@ export default async function AdminDashboardPage() {
           </ul>
         )}
       </section>
+
+      {notCalled.length > 0 ? (
+        <section className="rounded-2xl border border-red-200 bg-red-50/60 p-4 shadow-sm sm:p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold text-slate-900">Kupci kojima se niko nije javio ({notCalled.length})</h2>
+            <span className="text-xs text-slate-500">kupac kliknuo „Nije se javio“, zadnjih 14 dana</span>
+          </div>
+          <ul className="mt-3 divide-y divide-red-100">
+            {notCalled.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-slate-900">{r.title ?? r.category}</p>
+                  <p className="text-xs text-slate-600">
+                    {r.category} · {r.city}
+                    {r.requesterName ? ` · ${r.requesterName}` : ""}
+                    {r.requesterPhone ? ` · ${r.requesterPhone}` : ""}
+                  </p>
+                </div>
+                <Link href={`/admin/requests/${r.id}`} className="inline-flex h-10 items-center rounded-xl bg-red-600 px-4 text-sm font-bold text-white">
+                  Riješi
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <AdminPushEntryCard />
 

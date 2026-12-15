@@ -76,6 +76,14 @@ export default async function AdminStatistikaPage({
   const step3 = ev.get("request_form_step3") ?? 0;
   const failed = ev.get("request_submit_failed") ?? 0;
   const leadViews = ev.get("lead_viewed_by_handyman") ?? 0;
+  const customersNotified = ev.get("customer_notified_contact_taken") ?? 0;
+  const feedbackRows = await prisma.$queryRaw<Row[]>`
+    SELECT metadata->>answer AS key, COUNT(DISTINCT metadata->>requestId) AS n FROM funnel_events
+    WHERE event = customer_contact_feedback AND created_at >= ${since}
+    GROUP BY 1`.catch(() => [] as Row[]);
+  const fb = new Map(feedbackRows.map((r) => [r.key ?? "", num(r.n)]));
+  const feedbackYes = fb.get("da") ?? 0;
+  const feedbackNo = fb.get("ne") ?? 0;
 
   const funnel = [
     { label: "Ušli na sajt", value: visits, hint: `${unique} različitih uređaja` },
@@ -115,6 +123,9 @@ export default async function AdminStatistikaPage({
           { label: "Poslatih zahtjeva", value: requestsTotal },
           { label: "Otvorenih kontakata", value: unlocks },
           { label: "Novih majstora", value: newHandymen },
+          { label: "Kupcu javljeno da majstor zove", value: customersNotified },
+          { label: "Kupac: majstor se javio ✓", value: feedbackYes },
+          { label: "Kupac: niko se nije javio ✗", value: feedbackNo },
         ].map((k) => (
           <div key={k.label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{k.label}</p>

@@ -92,6 +92,8 @@ export const ADMIN_REQUEST_DETAIL_SELECT = {
   photos: true,
   requesterName: true,
   requesterPhone: true,
+  requesterViberPhone: true,
+  requesterWhatsappPhone: true,
   requesterEmail: true,
   guestAccessTokenHash: true,
   extraDistributionCategories: true,
@@ -113,6 +115,7 @@ export const ADMIN_REQUEST_DETAIL_SELECT = {
       handymanId: true,
       handyman: { select: { id: true, name: true } },
     },
+    orderBy: { createdAt: "asc" },
   },
 } as const;
 

@@ -82,8 +82,13 @@ export function RequestSuccessBanner({
             <>
               <h3 className="text-base font-semibold text-emerald-900 sm:text-lg">Zahtjev je uspješno primljen</h3>
               <p className="mt-2 text-sm leading-relaxed text-emerald-800">
-                Administrator će uskoro pregledati vaš zahtjev. Nakon odobrenja, majstori će moći da vide zahtjev i da
-                šalju ponude.
+                Brzo ga provjeravamo i šaljemo majstorima za vaš posao.{" "}
+                <strong>Majstor će vas pozvati na broj koji ste ostavili</strong> — najčešće istog dana. Poziv može stići
+                sa broja koji nemate sačuvan, pa se javite.
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-emerald-800">
+                Kada majstor preuzme vaš kontakt, vidjećete ga na ovoj stranici
+                {guestTracking ? " (i na emailu, ako ste ga ostavili)" : " i dobićete obavještenje"}.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-emerald-800">
                 {guestTracking ? (
@@ -107,7 +112,8 @@ export function RequestSuccessBanner({
             <>
               <h3 className="text-base font-semibold text-emerald-900 sm:text-lg">Zahtjev je odobren</h3>
               <p className="mt-2 text-sm leading-relaxed text-emerald-800">
-                Prosleđen je majstorima u vašoj oblasti. Uskoro možete očekivati ponude.
+                Poslat je majstorima za vaš posao. <strong>Majstor će vas pozvati na broj koji ste ostavili</strong> —
+                poziv može stići sa nepoznatog broja. Kada majstor preuzme vaš kontakt, vidjećete ga na ovoj stranici.
               </p>
             </>
           ) : (

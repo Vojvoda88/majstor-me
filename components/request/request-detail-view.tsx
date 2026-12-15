@@ -30,6 +30,8 @@ import { shouldShowOwnerFollowUp } from "@/lib/request-follow-up";
 import { headers } from "next/headers";
 import { LOCALE_HEADER, normalizeLocale } from "@/lib/i18n/config";
 import { t } from "@/lib/i18n/messages";
+import { contactFeedbackUrl } from "@/lib/customer-contact-feedback";
+import { PhoneCall } from "lucide-react";
 
 function isRemoteImage(src?: string | null): boolean {
   return !!src && /^https?:\/\//i.test(src);
@@ -116,6 +118,63 @@ export async function RequestDetailView({
           urgency={req.urgency}
           guestTracking={!!(!req.userId && (guestAccessTokenPlain || isGuestAccessRoute))}
         />
+      )}
+
+      {isOwner && !req.deletedAt && (req.status === "OPEN" || req.status === "IN_PROGRESS") && (
+        <div className="mb-4 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex items-start gap-3">
+            <PhoneCall className="mt-0.5 h-6 w-6 shrink-0 text-blue-600" aria-hidden />
+            <div className="min-w-0 flex-1">
+              {req.contactUnlocks.length === 0 ? (
+                <>
+                  <h3 className="text-base font-semibold text-slate-900">Čekamo da se majstor javi</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    Kada majstor preuzme vaš kontakt, pojaviće se ovdje i pozvaće vas na broj koji ste ostavili.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3 className="text-base font-semibold text-slate-900">
+                    {req.contactUnlocks.length === 1
+                      ? "Majstor je preuzeo vaš kontakt"
+                      : `${req.contactUnlocks.length} majstora je preuzelo vaš kontakt`}
+                  </h3>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    Javiće vam se na broj koji ste ostavili — poziv može stići sa nepoznatog broja.
+                  </p>
+                  <ul className="mt-3 space-y-2">
+                    {req.contactUnlocks.map((u) => (
+                      <li key={u.handymanId}>
+                        <Link
+                          href={`/handyman/${u.handymanId}`}
+                          className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-900 hover:border-blue-300 hover:bg-blue-50/50"
+                        >
+                          <span className="truncate">{u.handyman?.name?.trim() || "Majstor"}</span>
+                          <span className="shrink-0 text-xs font-bold text-blue-700">Profil →</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-4 text-sm font-semibold text-slate-800">Da li vam se majstor javio?</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <a
+                      href={contactFeedbackUrl(req.id, "da", false)}
+                      className="inline-flex h-11 items-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700"
+                    >
+                      Javio mi se ✓
+                    </a>
+                    <a
+                      href={contactFeedbackUrl(req.id, "ne", false)}
+                      className="inline-flex h-11 items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50"
+                    >
+                      Još niko
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {isOwner &&

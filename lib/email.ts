@@ -525,3 +525,52 @@ export async function sendAdminDirectMessageEmail(opts: {
     // Silently fail - email is non-critical
   }
 }
+
+/**
+ * Kupcu: majstor je uzeo njegov kontakt i javiće se. Sa dugmadima „Javio se / Nije se javio“.
+ */
+export async function sendContactTakenEmail(opts: {
+  to?: string | null;
+  customerName?: string | null;
+  handymanName: string;
+  handymanProfileUrl: string;
+  category: string;
+  city: string;
+  title: string;
+  requestUrl?: string | null;
+  feedbackYesUrl: string;
+  feedbackNoUrl: string;
+}): Promise<boolean> {
+  const to = opts.to?.trim();
+  if (!to) return false;
+  const resend = getResend();
+  if (!resend) return false;
+  const e = escapeHtmlText;
+  const hello = opts.customerName?.trim() ? `Poštovani ${e(opts.customerName.trim())},` : "Poštovani,";
+  try {
+    await resend.emails.send({
+      from,
+      to,
+      subject: `Majstor će vam se javiti — ${opts.category}, ${opts.city}`,
+      html: `
+        <p>${hello}</p>
+        <p>Majstor <strong>${e(opts.handymanName)}</strong> je preuzeo vaš kontakt za zahtjev
+        „${e(opts.title)}“ (${e(opts.category)}, ${e(opts.city)}) i javiće vam se na broj koji ste ostavili.</p>
+        <p>Poziv može stići sa broja koji nemate sačuvan — javite se.</p>
+        <p><a href="${opts.handymanProfileUrl}">Pogledajte profil majstora →</a></p>
+        ${opts.requestUrl ? `<p><a href="${opts.requestUrl}">Pratite svoj zahtjev →</a></p>` : ""}
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0" />
+        <p><strong>Kada vas majstor pozove, javite nam jednim klikom:</strong></p>
+        <p>
+          <a href="${opts.feedbackYesUrl}" style="display:inline-block;padding:10px 16px;background:#16a34a;color:#fff;border-radius:8px;text-decoration:none;font-weight:bold">Javio mi se ✓</a>
+          &nbsp;
+          <a href="${opts.feedbackNoUrl}" style="display:inline-block;padding:10px 16px;background:#f1f5f9;color:#0f172a;border-radius:8px;text-decoration:none;font-weight:bold">Još mi se niko nije javio</a>
+        </p>
+        <p>Srdačan pozdrav,<br/>BrziMajstor.ME</p>
+      `,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}

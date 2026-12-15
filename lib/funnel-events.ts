@@ -23,7 +23,9 @@ export type FunnelEventType =
   | "request_form_step2"
   | "request_form_step3"
   | "request_submit_failed"
-  | "handyman_register_viewed";
+  | "handyman_register_viewed"
+  | "customer_contact_feedback"
+  | "customer_notified_contact_taken";
 
 export type FunnelMetadata = {
   requestId?: string;

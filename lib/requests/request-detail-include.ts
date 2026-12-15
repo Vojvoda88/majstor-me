@@ -3,7 +3,10 @@ import type { Prisma } from "@prisma/client";
 /** Zajednički include za detalj zahtjeva (request stranica + guest access). */
 export const requestDetailInclude = {
   user: { select: { id: true, name: true, city: true, emailVerified: true, phoneVerified: true } },
-  contactUnlocks: { select: { handymanId: true } },
+  contactUnlocks: {
+    select: { handymanId: true, createdAt: true, handyman: { select: { id: true, name: true } } },
+    orderBy: { createdAt: "asc" as const },
+  },
   offers: {
     include: {
       handyman: {

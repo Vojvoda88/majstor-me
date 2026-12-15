@@ -16,6 +16,8 @@ import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminRequestExtraCategoriesPanel } from "@/components/admin/admin-request-extra-categories-panel";
 import { MarkAgreedButton } from "./mark-agreed-button";
 import { AdminRequestOutreachPanel } from "@/components/admin/admin-request-outreach-panel";
+import { AdminCustomerContactPanel } from "@/components/admin/admin-customer-contact-panel";
+import { contactFeedbackUrl, getLatestContactFeedback } from "@/lib/customer-contact-feedback";
 import { getOutreachHandymen } from "@/lib/admin/request-outreach";
 import { getSiteUrl } from "@/lib/site-url";
 import { getMaxUnlocksForCity } from "@/lib/lead-cap";
@@ -94,6 +96,9 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
     return [];
   });
 
+  const feedbackMap = await getLatestContactFeedback(prisma, { requestIds: [req.id] }).catch(() => new Map());
+  const feedback = feedbackMap.get(req.id) ?? null;
+
   return (
       <div className="space-y-6">
         <div className="space-y-2">
@@ -106,6 +111,21 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
             meta={`ID: ${req.id.slice(0, 8)} · Datum: ${new Date(req.createdAt).toLocaleString("sr")}`}
           />
         </div>
+
+        <AdminCustomerContactPanel
+          requestId={req.id}
+          customerName={req.requesterName ?? req.user?.name ?? null}
+          phone={req.requesterPhone ?? req.user?.phone ?? null}
+          viberPhone={req.requesterViberPhone ?? null}
+          whatsappPhone={req.requesterWhatsappPhone ?? null}
+          title={req.title}
+          category={req.category}
+          city={req.city}
+          unlockedNames={req.contactUnlocks.map((u) => u.handyman?.name?.trim() || "Majstor")}
+          feedback={feedback ? { answer: feedback.answer, at: feedback.at.toISOString() } : null}
+          feedbackYesUrl={contactFeedbackUrl(req.id, "da")}
+          feedbackNoUrl={contactFeedbackUrl(req.id, "ne")}
+        />
 
         <AdminRequestOutreachPanel
           requestId={req.id}

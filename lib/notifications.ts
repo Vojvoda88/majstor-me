@@ -12,7 +12,8 @@ export type NotificationType =
   | "ADMIN_PENDING_HANDYMAN"
   | "ADMIN_CONTACT_UNLOCKED"
   | "ADMIN_CREDIT_PURCHASE"
-  | "PROFILE_MODERATED";
+  | "PROFILE_MODERATED"
+  | "CONTACT_TAKEN";
 
 export async function createNotification(
   userId: string,
