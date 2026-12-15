@@ -80,7 +80,9 @@
       "countOne": "1 handyman",
       "countMany": "{n} handymen",
       "countAvailable": "{n} available",
-      "showCategory": "Show category {n}"
+      "showCategory": "Show category {n}",
+      "quickPick": "Or pick a service right away:",
+      "quickPickAll": "All services →"
     },
     "howUsers": {
       "eyebrow": "For users",

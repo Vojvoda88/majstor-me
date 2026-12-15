@@ -7,6 +7,15 @@ import { useSession } from "next-auth/react";
 import { HERO_IMAGE } from "@/lib/homepage-data";
 import { useUiLanguage } from "@/lib/i18n/ui-language";
 import { t } from "@/lib/i18n/messages";
+import { getDisplayName, getInternalCategory } from "@/lib/categories";
+
+/** Najtraženije usluge — jedan dodir vodi u formular sa već izabranom uslugom. */
+const QUICK_SERVICE_SLUGS = ["vodoinstalater", "elektricar", "klima-servis", "moler", "keramicar", "ciscenje"] as const;
+const QUICK_SERVICES = QUICK_SERVICE_SLUGS.map((slug) => ({
+  slug,
+  category: getInternalCategory(slug),
+  label: getDisplayName(slug) ?? slug,
+})).filter((s): s is { slug: (typeof QUICK_SERVICE_SLUGS)[number]; category: string; label: string } => !!s.category);
 
 function sameSlides(
   a: { slug: string; label: string; count: number }[],
@@ -251,6 +260,31 @@ export function Hero() {
             </>
           )}
         </div>
+
+        {!isHandyman && QUICK_SERVICES.length > 0 ? (
+          <div className="mx-auto mt-4 w-full max-w-xl">
+            <p className="mb-2 text-xs font-semibold text-slate-100/90">
+              {t(locale, "home.hero.quickPick", "Ili odmah izaberite uslugu:")}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {QUICK_SERVICES.map((q) => (
+                <Link
+                  key={q.slug}
+                  href={`/request/create?category=${encodeURIComponent(q.category)}`}
+                  className="inline-flex min-h-[40px] items-center rounded-full border border-white/40 bg-white/15 px-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/25 active:scale-[0.97]"
+                >
+                  {t(locale, `categoryNames.${q.slug}`, q.label)}
+                </Link>
+              ))}
+              <Link
+                href="/categories"
+                className="inline-flex min-h-[40px] items-center rounded-full border border-white/25 px-3.5 text-sm font-semibold text-slate-100 underline-offset-2 hover:underline"
+              >
+                {t(locale, "home.hero.quickPickAll", "Sve usluge →")}
+              </Link>
+            </div>
+          </div>
+        ) : null}
 
         {status !== "authenticated" ? (
           <p className="mx-auto mt-3 text-sm text-slate-100/90">

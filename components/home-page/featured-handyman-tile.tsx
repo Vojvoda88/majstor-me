@@ -57,10 +57,6 @@ export function FeaturedHandymanTile({ item }: Props) {
   const src = rawSrc ? getDisplayImageSrc(rawSrc, { width: 640 }) : "";
 
   const categoryLabels = item.categories.map(displayLabelForRequestCategory).filter(Boolean);
-  const categoryLine =
-    categoryLabels.length > 0
-      ? categoryLabels.slice(0, 4).join(" · ") + (categoryLabels.length > 4 ? "…" : "")
-      : null;
   const bioSnippet = item.bioSnippet?.trim();
 
   const handleError = () => {
@@ -81,107 +77,83 @@ export function FeaturedHandymanTile({ item }: Props) {
     }
   };
 
+  const cityParts = (item.city ?? "")
+    .split(/[,;/]+/)
+    .map((c) => c.replace(/\bitd\.*$/i, "").replace(/\.+$/, "").trim())
+    .filter(Boolean)
+    .map((c) => c.charAt(0).toUpperCase() + c.slice(1).toLowerCase());
+  const cityLabel =
+    cityParts.length === 0 ? null : cityParts.length === 1 ? cityParts[0] : `${cityParts[0]} +${cityParts.length - 1}`;
+
   return (
-    <div className="group/tile relative isolate h-full">
-      {/* Ambijentalni glow — diskretan premium */}
-      <div
-        className="pointer-events-none absolute -inset-[2px] rounded-[1.15rem] bg-gradient-to-br from-amber-400/35 via-sky-400/25 to-blue-600/40 opacity-0 blur-lg transition duration-500 ease-out group-hover/tile:opacity-100 md:rounded-[1.45rem]"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute -inset-px rounded-[1.05rem] opacity-0 shadow-[0_0_32px_6px_rgba(59,130,246,0.22)] transition duration-500 group-hover/tile:opacity-100 md:rounded-[1.35rem]"
-        aria-hidden
-      />
-
-      <Link
-        href={`/handyman/${item.id}`}
-        className="group relative z-10 flex aspect-[4/3] w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-100 shadow-[0_12px_40px_-14px_rgba(15,23,42,0.45),0_0_0_1px_rgba(255,255,255,0.06)] ring-1 ring-white/10 transition duration-300 ease-out hover:-translate-y-1 hover:border-amber-200/35 hover:shadow-[0_22px_56px_-16px_rgba(30,58,138,0.38),0_0_0_1px_rgba(251,191,36,0.22),0_0_40px_-8px_rgba(251,191,36,0.18)] md:aspect-[16/11] md:rounded-3xl"
-      >
-        {/* Suptilan sjaj pri hoveru */}
-        <div
-          className="pointer-events-none absolute inset-0 z-[2] opacity-0 transition duration-500 group-hover:opacity-100"
-          aria-hidden
-        >
-          <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/[0.07] to-transparent" />
-        </div>
-
+    <Link
+      href={`/handyman/${item.id}`}
+      className="group flex h-full gap-3.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_8px_24px_-18px_rgba(15,23,42,0.35)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_16px_36px_-20px_rgba(30,64,175,0.35)] sm:p-4"
+    >
+      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:h-28 sm:w-28">
         {layer === "placeholder" ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-navy via-[#132d52] to-slate-900">
-            <User className="h-14 w-14 text-white/25" strokeWidth={1.25} aria-hidden />
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blue-600 to-blue-800 text-2xl font-bold text-white">
+            {displayName.charAt(0).toUpperCase() || <User className="h-8 w-8" aria-hidden />}
           </div>
         ) : (
           <Image
             src={src}
             alt={displayName}
             fill
-            className={fillCoverClass("object-center transition duration-700 ease-out group-hover:scale-[1.03]")}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            quality={72}
+            className={fillCoverClass("object-center transition duration-500 group-hover:scale-[1.04]")}
+            sizes="112px"
+            quality={70}
             unoptimized={isRemoteImage(src)}
             onError={handleError}
           />
         )}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/[0.92] via-black/35 to-black/15" />
+        {isPremium ? (
+          <span className="absolute left-1 top-1 inline-flex items-center gap-0.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-900">
+            <Award className="h-2.5 w-2.5" aria-hidden />
+            Top
+          </span>
+        ) : null}
+      </div>
 
-        {/* Trust / status bedževi */}
-        <div className="absolute right-2.5 top-2.5 z-[3] flex max-w-[min(100%-1.25rem,14rem)] flex-wrap justify-end gap-1.5 sm:right-3 sm:top-3">
-          {isVerified ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/45 bg-emerald-950/55 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-50 shadow-[0_0_18px_rgba(16,185,129,0.45)] backdrop-blur-md sm:px-2.5 sm:text-[11px]">
-              <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-200" aria-hidden />
-              Verifikovan
-            </span>
-          ) : null}
-          {isPremium ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/50 bg-amber-950/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-50 shadow-[0_0_22px_rgba(245,158,11,0.45)] backdrop-blur-md sm:px-2.5 sm:text-[11px]">
-              <Award className="h-3 w-3 shrink-0 text-amber-200" aria-hidden />
-              Premium
-            </span>
-          ) : null}
-          {hasReviews ? (
-            <span className="inline-flex items-center gap-0.5 rounded-full border border-white/25 bg-black/40 px-2 py-0.5 text-[10px] font-bold tabular-nums text-white shadow-[0_0_16px_rgba(0,0,0,0.35)] backdrop-blur-md sm:gap-1 sm:px-2.5 sm:text-[11px]">
-              <Star className="h-3 w-3 shrink-0 fill-amber-400 text-amber-400" aria-hidden />
-              {item.ratingAvg.toFixed(1)}
-              <span className="font-semibold text-white/75">({item.reviewCount})</span>
-            </span>
-          ) : null}
-          {jobs > 0 ? (
-            <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white/95 backdrop-blur-md">
-              {jobs}+ poslova
-            </span>
-          ) : null}
-        </div>
-
-        <div className="relative z-[3] mt-auto p-5 md:p-6">
-          {item.city ? (
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-white/80">
-              {item.city}
-            </span>
-          ) : null}
-          <span className="block font-display text-lg font-bold tracking-tight text-white drop-shadow-md md:text-xl">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start gap-1.5">
+          <span className="line-clamp-1 font-display text-base font-bold leading-snug text-slate-900 sm:text-[17px]">
             {displayName}
           </span>
-          {categoryLine ? (
-            <>
-              <span className="mt-1.5 block text-sm font-semibold leading-snug text-white/[0.95] line-clamp-2 drop-shadow">
-                {categoryLine}
-              </span>
-              {bioSnippet ? (
-                <span className="mt-1 block text-xs font-medium leading-snug text-white/[0.82] line-clamp-2 drop-shadow">
-                  {bioSnippet}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <span className="mt-1.5 block text-sm font-medium leading-snug text-white/[0.92] line-clamp-2 drop-shadow">
-              {bioSnippet || "Profil majstora"}
-            </span>
-          )}
-          <span className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-200/95 drop-shadow-sm">
-            Pogledaj
-            <ArrowRight className="h-3.5 w-3.5 transition duration-200 group-hover:translate-x-0.5" />
-          </span>
+          {isVerified ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-label="Verifikovan majstor" />
+          ) : null}
         </div>
-      </Link>
-    </div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+          {cityLabel ? <span className="font-semibold text-slate-600">📍 {cityLabel}</span> : null}
+          {hasReviews ? (
+            <span className="inline-flex items-center gap-0.5 font-semibold text-slate-700">
+              <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
+              {item.ratingAvg.toFixed(1)} ({item.reviewCount})
+            </span>
+          ) : null}
+          {jobs > 0 ? <span>{jobs}+ poslova</span> : null}
+        </div>
+        {categoryLabels.length > 0 ? (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {categoryLabels.slice(0, 3).map((c) => (
+              <span key={c} className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
+                {c}
+              </span>
+            ))}
+            {categoryLabels.length > 3 ? (
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                +{categoryLabels.length - 3}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+        {bioSnippet ? <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-slate-600">{bioSnippet}</p> : null}
+        <span className="mt-auto inline-flex items-center gap-1 pt-1.5 text-xs font-bold text-blue-700">
+          Pogledaj profil
+          <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      </div>
+    </Link>
   );
 }

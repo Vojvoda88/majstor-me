@@ -80,7 +80,9 @@
       "countOne": "1 мастер",
       "countMany": "Мастеров: {n}",
       "countAvailable": "Доступно: {n}",
-      "showCategory": "Показать категорию {n}"
+      "showCategory": "Показать категорию {n}",
+      "quickPick": "Или сразу выберите услугу:",
+      "quickPickAll": "Все услуги →"
     },
     "howUsers": {
       "eyebrow": "Для пользователей",

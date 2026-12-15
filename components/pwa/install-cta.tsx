@@ -3,10 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Download, X } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useUiLanguage } from "@/lib/i18n/ui-language";
 import { t } from "@/lib/i18n/messages";
 
 const SHOW_DELAY_MS = 1600;
+const DISMISS_KEY = "bm:installDismissedAt";
+const DISMISS_DAYS = 14;
+
+function recentlyDismissed(): boolean {
+  try {
+    const at = Number(window.localStorage.getItem(DISMISS_KEY) ?? 0);
+    return at > 0 && Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
 
 function isStandalone(): boolean {
   if (typeof window === "undefined") return true;
@@ -27,7 +39,12 @@ interface BeforeInstallPromptEvent extends Event {
  * Mali prozor pri ulasku: preuzmi PWA + opcija obavještenja (push za prijavljene).
  * iOS: nema beforeinstallprompt — i dalje se prikaže sa linkom na uputstva.
  */
+/**
+ * Samo za prijavljene (majstori/korisnici sa nalogom) — kupcu koji prvi put dođe ne prekrivamo sajt.
+ * Zatvaranje se pamti 14 dana.
+ */
 export function InstallCTA() {
+  const { status } = useSession();
   const locale = useUiLanguage();
   const [visible, setVisible] = useState(false);
   const [installing, setInstalling] = useState(false);
@@ -57,8 +74,10 @@ export function InstallCTA() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (status !== "authenticated") return;
     if (isStandalone()) return;
     if (hasInstalledRelatedApp) return;
+    if (recentlyDismissed()) return;
 
     const onBip = (e: Event) => {
       e.preventDefault();
@@ -83,7 +102,7 @@ export function InstallCTA() {
       window.removeEventListener("appinstalled", onInstalled);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [status]);
 
   const handleInstall = async () => {
     const prompt = deferredPrompt.current;
@@ -104,9 +123,14 @@ export function InstallCTA() {
 
   const close = () => {
     setVisible(false);
+    try {
+      window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch {
+      /* ignore */
+    }
   };
 
-  if (!visible) return null;
+  if (!visible || status !== "authenticated") return null;
   if (isStandalone()) return null;
   if (hasInstalledRelatedApp) return null;
 

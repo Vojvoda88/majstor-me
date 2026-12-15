@@ -80,7 +80,9 @@
       "countOne": "1 majstor",
       "countMany": "{n} majstora",
       "countAvailable": "{n} dostupnih",
-      "showCategory": "Prikaži kategoriju {n}"
+      "showCategory": "Prikaži kategoriju {n}",
+      "quickPick": "Ili odmah izaberite uslugu:",
+      "quickPickAll": "Sve usluge →"
     },
     "howUsers": {
       "eyebrow": "Za korisnike",

@@ -80,7 +80,9 @@
       "countOne": "1 usta",
       "countMany": "{n} usta",
       "countAvailable": "{n} müsait",
-      "showCategory": "Kategori {n} göster"
+      "showCategory": "Kategori {n} göster",
+      "quickPick": "Veya hemen bir hizmet seçin:",
+      "quickPickAll": "Tüm hizmetler →"
     },
     "howUsers": {
       "eyebrow": "Kullanicilar icin",

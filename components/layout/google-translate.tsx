@@ -90,14 +90,15 @@ export function LanguageSwitcher() {
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-sm"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-2.5 text-sm font-medium text-slate-800 shadow-sm backdrop-blur md:rounded-lg md:px-3"
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={t(activeLang, "common.language", "Language")}
         >
           <span>{activeOption.flag}</span>
-          <span>{t(activeLang, `common.languages.${activeOption.code}`, activeOption.code.toUpperCase())}</span>
-          <span className="text-slate-500">{open ? "▲" : "▼"}</span>
+          {/* Na telefonu samo zastava — ne prekriva sadržaj */}
+          <span className="hidden md:inline">{t(activeLang, `common.languages.${activeOption.code}`, activeOption.code.toUpperCase())}</span>
+          <span className="hidden text-slate-500 md:inline">{open ? "▲" : "▼"}</span>
         </button>
 
         {open ? (
