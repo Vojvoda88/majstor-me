@@ -119,7 +119,7 @@ export function HowItWorksForHandymen({
     ? [
         t(locale, "home.howHandymen.perk1", "Registracija besplatna, bez pretplate"),
         t(locale, "home.howHandymen.perk2", "Poslovi stižu na telefon čim ih kupac pošalje"),
-        t(locale, "home.howHandymen.perk3", "Kontakt kupca trenutno besplatan — vi birate poslove"),
+        t(locale, "home.howHandymen.perk3", "Kontakt kupca je besplatan — vi birate poslove"),
       ]
     : [
         t(locale, "home.howHandymen.perk1", "Registracija besplatna, bez pretplate"),

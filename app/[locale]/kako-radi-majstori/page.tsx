@@ -22,13 +22,13 @@ export async function generateMetadata({
   return {
     title: "Kako radi za majstore",
     description: free
-      ? "Za majstore: napravite besplatan profil, dobijajte obavještenja o poslovima u svom gradu i javite se kupcu — kontakt je trenutno besplatan."
+      ? "Za majstore: napravite besplatan profil, dobijajte obavještenja o poslovima u svom gradu i javite se kupcu — kontakt je besplatan."
       : "Osnovno i detaljno objašnjenje za majstore: kako napraviti profil, kako stižu poslovi i kako rade krediti na BrziMajstor.ME.",
     alternates: buildAlternates(baseUrl, "/kako-radi-majstori", locale),
     openGraph: {
       title: "Kako radi za majstore | BrziMajstor.ME",
       description: free
-        ? "Napravite profil, dobijajte obavještenja za svoje usluge i javite se kupcu — kontakt je trenutno besplatan."
+        ? "Napravite profil, dobijajte obavještenja za svoje usluge i javite se kupcu — kontakt je besplatan."
         : "Napravite profil, dobijajte obavještenja za svoje usluge i birajte kada želite da otključate kontakt klijenta.",
       url: localizedUrl,
       siteName: "BrziMajstor.ME",
@@ -78,7 +78,7 @@ export default async function KakoRadiMajstoriPage({
     },
     {
       q: "Da li plaćam kontakt klijenta?",
-      a: "Trenutno ne — kontakt klijenta je besplatan. Ako se to ikad promijeni, svi majstori će biti obaviješteni unaprijed.",
+      a: "Ne — kontakt klijenta je besplatan.",
     },
     {
       q: "Zašto ne mogu uvijek uzeti kontakt?",
@@ -138,7 +138,7 @@ export default async function KakoRadiMajstoriPage({
           <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-slate-100/95 sm:text-base">
             Registracija je besplatna, profil popunjavate jednom, a zatim dobijate obavještenja za poslove koji odgovaraju
             vašim uslugama i gradovima. Ako vam posao odgovara, uzmete kontakt i dogovarate se direktno sa klijentom.
-            {free ? " Kontakt klijenta je trenutno besplatan." : ` Nakon odobrenja profila dobijate ${startBonusLabel} start kredita.`}
+            {free ? " Kontakt klijenta je besplatan." : ` Nakon odobrenja profila dobijate ${startBonusLabel} start kredita.`}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <PublicHandymanRegisterCtaLink className="inline-flex min-h-[50px] items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 px-7 text-sm font-bold text-brand-navy shadow-[0_12px_28px_-12px_rgba(245,158,11,0.55)] transition hover:brightness-105" />
@@ -194,7 +194,7 @@ export default async function KakoRadiMajstoriPage({
               <h3 className="font-semibold text-slate-900">3) Otključavanje kontakta</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                 {free
-                  ? "Pregled posla je besplatan, a trenutno i kontakt klijenta. Kontakt dobija ograničen broj majstora — oni koji se prvi jave."
+                  ? "Pregled posla je besplatan, a besplatan je i kontakt klijenta. Kontakt dobija ograničen broj majstora — oni koji se prvi jave."
                   : "Pregled posla je besplatan. Krediti se troše tek kada potvrdite da želite otključati kontakt klijenta."}
               </p>
             </article>
@@ -214,7 +214,7 @@ export default async function KakoRadiMajstoriPage({
           >
             <h2 className="font-display text-2xl font-bold text-slate-900">Koliko košta?</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-slate-600 sm:text-base">
-              Trenutno ništa. Registracija, profil, obavještenja i kontakt klijenta su besplatni.
+              Ništa. Registracija, profil, obavještenja i kontakt klijenta su besplatni.
             </p>
             <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
               <li className="flex gap-2"><span className="font-bold text-slate-900">•</span><span>Nema pretplate ni skrivenih troškova.</span></li>

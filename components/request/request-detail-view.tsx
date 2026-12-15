@@ -346,7 +346,7 @@ export async function RequestDetailView({
               ) : (
                 <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
                   <p className="text-sm font-bold text-emerald-900">
-                    {t(locale, "requestDetail.freeNow", "Kontakt je trenutno besplatan — bez kredita.")}
+                    {t(locale, "requestDetail.freeNow", "Kontakt je besplatan — bez kredita.")}
                   </p>
                   <p className="mt-1 text-sm leading-relaxed text-emerald-800">
                     {t(locale, "requestDetail.freeCap", "Kontakt dobija najviše {max} majstora — oni koji se prvi jave. Javite se brzo.").replace("{max}", String(maxUnlocks))}

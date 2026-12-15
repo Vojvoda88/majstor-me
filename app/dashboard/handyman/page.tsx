@@ -320,7 +320,7 @@ export default async function HandymanDashboardPage({
           <p className="mt-1 text-xs text-[#94A3B8]">
             {isCreditsRequired()
               ? t(locale, "handymanDashboard.creditsPolicy", "Obično 200–400 kredita po kontaktu")
-              : t(locale, "handymanDashboard.creditsFreeEnv", "Otključavanje kontakta je trenutno besplatno — javite se brzo, mjesta su ograničena.")}
+              : t(locale, "handymanDashboard.creditsFreeEnv", "Otključavanje kontakta je besplatno — javite se brzo, mjesta su ograničena.")}
           </p>
         </div>
       </div>
@@ -380,7 +380,7 @@ export default async function HandymanDashboardPage({
           </>
         ) : (
           <p className="mt-3 text-sm text-slate-600">
-            Kontakt klijenta je trenutno besplatan. Kontakt za jedan posao dobija ograničen broj majstora — javite se
+            Kontakt klijenta je besplatan. Kontakt za jedan posao dobija ograničen broj majstora — javite se
             čim stigne obavještenje.
           </p>
         )}
