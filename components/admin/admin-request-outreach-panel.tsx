@@ -12,21 +12,26 @@ type Props = {
   title: string | null;
   siteUrl: string;
   handymen: OutreachHandyman[];
+  /** Najviše majstora koji mogu uzeti kontakt (lib/lead-cap.ts). */
+  maxUnlocks: number;
 };
 
 function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-function buildMessage(p: Props, name: string): string {
-  const hi = firstName(name) ? `Zdravo ${firstName(name)},` : "Zdravo,";
-  const what = p.title ? `„${p.title}“` : p.category;
+function buildMessage(p: Props, name: string, freeSlots: number): string {
+  const fn = firstName(name);
+  const hi = fn ? `Poštovani ${fn},` : "Poštovani,";
+  const what = p.title ? `: „${p.title}“` : "";
   return [
     hi,
-    `novi posao na BrziMajstor.ME: ${p.category} — ${p.city}.`,
-    what,
-    "Kontakt kupca je trenutno besplatan, a posao dobijaju prvi koji se jave:",
-    `${p.siteUrl.replace(/\/$/, "")}/request/${p.requestId}`,
+    `na BrziMajstor.ME je stigao novi zahtjev za Vašu uslugu (${p.category}, ${p.city})${what}.`,
+    `Slobodnih mjesta: ${freeSlots} od ${p.maxUnlocks} — kontakt dobijaju majstori koji se prvi jave.`,
+    `Kontakt kupca možete preuzeti besplatno ovdje: ${p.siteUrl.replace(/\/$/, "")}/request/${p.requestId}`,
+    "",
+    "Srdačan pozdrav,",
+    "BrziMajstor.ME",
   ].join("\n");
 }
 
@@ -84,6 +89,8 @@ export function AdminRequestOutreachPanel(props: Props) {
   }, [props.handymen, onlyCity, q]);
 
   const sentCount = Object.values(sent).filter(Boolean).length;
+  const unlockedCount = props.handymen.filter((h) => h.unlocked).length;
+  const freeSlots = Math.max(0, props.maxUnlocks - unlockedCount);
 
   return (
     <section className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm md:p-6">
@@ -91,12 +98,21 @@ export function AdminRequestOutreachPanel(props: Props) {
         <div>
           <h2 className="text-lg font-bold text-slate-900">Pošalji majstorima sa svog broja</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Dodirni Viber ili WhatsApp — otvoriće se chat sa već napisanom porukom i linkom. Push i email idu automatski.
+            Redom odozgo: prvo majstori iz grada zahtjeva koji nemaju push obavještenja. Dodirni Viber ili WhatsApp — otvoriće se chat sa već napisanom porukom. Push i email idu automatski.
           </p>
         </div>
-        <p className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800">
-          Poslato: {sentCount}
-        </p>
+        <div className="flex flex-wrap gap-2">
+          <p
+            className={`rounded-full px-3 py-1 text-sm font-bold ${
+              freeSlots > 0 ? "bg-blue-50 text-blue-800" : "bg-red-50 text-red-700"
+            }`}
+          >
+            {freeSlots > 0 ? `Slobodno: ${freeSlots} od ${props.maxUnlocks}` : "Popunjeno"}
+          </p>
+          <p className="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800">
+            Poslato: {sentCount}
+          </p>
+        </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -132,7 +148,7 @@ export function AdminRequestOutreachPanel(props: Props) {
       ) : (
         <ul className="mt-4 divide-y divide-slate-100">
           {list.map((h) => {
-            const msg = buildMessage(props, h.name);
+            const msg = buildMessage(props, h.name, freeSlots);
             const viber = h.viberPhone || h.phone;
             const wa = h.whatsappPhone || h.phone;
             const isSent = !!sent[h.userId];

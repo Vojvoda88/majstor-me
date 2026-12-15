@@ -18,6 +18,7 @@ import { MarkAgreedButton } from "./mark-agreed-button";
 import { AdminRequestOutreachPanel } from "@/components/admin/admin-request-outreach-panel";
 import { getOutreachHandymen } from "@/lib/admin/request-outreach";
 import { getSiteUrl } from "@/lib/site-url";
+import { getMaxUnlocksForCity } from "@/lib/lead-cap";
 import {
   canDistributeRequestToHandymen,
   getDistributionBlockMessageSr,
@@ -113,6 +114,7 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
           title={req.title}
           siteUrl={getSiteUrl()}
           handymen={outreach}
+          maxUnlocks={getMaxUnlocksForCity(req.city)}
         />
 
         <div id="admin-extra-distribution">

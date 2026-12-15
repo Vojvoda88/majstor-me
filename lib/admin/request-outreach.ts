@@ -89,10 +89,13 @@ export async function getOutreachHandymen(
     };
   });
 
+  // Redoslijed za slanje sa telefona: grad zahtjeva → bez pusha (njih niko drugi ne obavijesti) → ime.
+  // Oni koji su već uzeli kontakt idu na kraj grupe — njima ne treba poruka.
   return list.sort(
     (a, b) =>
-      Number(b.unlocked) - Number(a.unlocked) ||
       Number(b.cityMatch) - Number(a.cityMatch) ||
+      Number(a.unlocked) - Number(b.unlocked) ||
+      Number(a.hasPush) - Number(b.hasPush) ||
       a.name.localeCompare(b.name, "sr")
   );
 }
