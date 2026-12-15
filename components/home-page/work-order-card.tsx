@@ -487,11 +487,9 @@ export function WorkOrderCard({ counts = {} }: { counts?: Record<string, number>
                   <p className={heading}>Koji majstor vam treba?</p>
                   <p className="mt-1 text-[14px] text-slate-400">Izaberite uslugu — ostalo traje minut.</p>
                   <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">{TOP_SERVICES.map(renderService)}</div>
-                  <div className={`grid transition-all duration-500 ease-out ${moreServices ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                    <div className="overflow-hidden">
-                      <div className="grid grid-cols-2 gap-2.5 pt-2.5 sm:grid-cols-3">{MORE_SERVICES.map(renderService)}</div>
-                    </div>
-                  </div>
+                  {moreServices ? (
+                    <div className="animate-fade-up grid grid-cols-2 gap-2.5 pt-2.5 sm:grid-cols-3">{MORE_SERVICES.map(renderService)}</div>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => setMoreServices((v) => !v)}
