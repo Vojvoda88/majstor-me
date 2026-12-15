@@ -80,10 +80,6 @@ export default async function HomePage({
         <div className="animate-fade-up" style={{ animationDelay: "0.05s", animationFillMode: "both" }}>
           <HowItWorksForUsers />
         </div>
-        <div className="relative animate-fade-up pt-3 md:pt-5" style={{ animationDelay: "0.08s", animationFillMode: "both" }}>
-          <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/85 to-transparent" />
-          <HowItWorksForHandymen startBonusCredits={startBonusCredits} contactsFree={!isCreditsRequired()} />
-        </div>
         <div className="relative animate-fade-up pt-3 md:pt-5" style={{ animationDelay: "0.14s", animationFillMode: "both" }}>
           <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/85 to-transparent" />
           <FeaturedHandymenSection initialItems={featuredPage.items} total={featuredPage.total} pageSize={6} />
@@ -95,6 +91,9 @@ export default async function HomePage({
         <div className="relative animate-fade-up pt-2 md:pt-4" style={{ animationDelay: "0.22s", animationFillMode: "both" }}>
           <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/75 to-transparent" />
           <FAQ />
+        </div>
+        <div className="relative">
+          <HowItWorksForHandymen startBonusCredits={startBonusCredits} contactsFree={!isCreditsRequired()} />
         </div>
         <div className="relative animate-fade-up pt-2 md:pt-4" style={{ animationDelay: "0.26s", animationFillMode: "both" }}>
           <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/70 to-transparent" />

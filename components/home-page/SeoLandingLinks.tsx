@@ -14,7 +14,7 @@ export function SeoLandingLinks() {
   const { primaryCta } = usePublicCta();
 
   return (
-    <section className="rounded-2xl border border-slate-200/80 bg-white/90 p-5 shadow-marketplace-sm md:rounded-3xl md:p-8">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
       <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 md:mb-4 md:text-sm">
         <MapPin className="h-4 w-4 text-blue-600" aria-hidden />
         Popularne kombinacije
@@ -22,15 +22,12 @@ export function SeoLandingLinks() {
       <h2 className="font-display text-xl font-bold text-brand-navy md:text-2xl">
         Pronađite majstora u svom gradu
       </h2>
-      <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
-        Brzi pregled usluga po gradovima — stranice optimizovane za pretragu na Googleu.
-      </p>
       <ul className="mt-4 flex flex-wrap gap-2 md:mt-6 md:gap-3">
         {SEO_LANDING_HOMEPAGE_LINKS.map((item) => (
           <li key={`${item.slug}-${item.city}`}>
             <Link
               href={`/${item.slug}/${item.city}`}
-              className="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 md:px-4"
+              className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[13px] font-medium text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800"
             >
               {item.label}
             </Link>
@@ -38,17 +35,14 @@ export function SeoLandingLinks() {
         ))}
       </ul>
 
-      <div className="mt-8 border-t border-slate-200/80 pt-6">
+      <div className="mt-6 border-t border-slate-200/80 pt-5">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Gradovi</p>
-        <p className="mt-2 text-sm text-slate-600">
-          Pregled svih usluga u gradu — jedan hub, više kategorija.
-        </p>
         <ul className="mt-3 flex flex-wrap gap-2">
           {HOMEPAGE_GRAD_LINKS.map((c) => (
             <li key={c.slug}>
               <Link
                 href={`/grad/${c.slug}`}
-                className="inline-flex rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-sm font-medium text-slate-800 transition hover:border-blue-200 hover:bg-blue-50/80"
+                className="inline-flex rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] font-medium text-slate-700 transition hover:border-blue-200 hover:bg-blue-50/80"
               >
                 {c.name}
               </Link>

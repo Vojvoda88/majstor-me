@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type TouchEvent } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -17,19 +17,6 @@ const QUICK_SERVICES = QUICK_SERVICE_SLUGS.map((slug) => ({
   label: getDisplayName(slug) ?? slug,
 })).filter((s): s is { slug: (typeof QUICK_SERVICE_SLUGS)[number]; category: string; label: string } => !!s.category);
 
-function sameSlides(
-  a: { slug: string; label: string; count: number }[],
-  b: { slug: string; label: string; count: number }[]
-): boolean {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i].slug !== b[i].slug || a[i].label !== b[i].label || a[i].count !== b[i].count) {
-      return false;
-    }
-  }
-  return true;
-}
 
 export function Hero() {
   const locale = useUiLanguage();
@@ -37,12 +24,7 @@ export function Hero() {
   const role = session?.user?.role;
   const isHandyman = status === "authenticated" && role === "HANDYMAN";
   const isUser = status === "authenticated" && role === "USER";
-  const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [handymanBadge, setHandymanBadge] = useState("80+");
-  const [categorySlides, setCategorySlides] = useState<
-    { slug: string; label: string; count: number }[]
-  >([]);
 
   const formatHandymanBadge = (count: number | null | undefined): string => {
     if (!Number.isFinite(count) || (count ?? 0) <= 0) return "80+";
@@ -61,51 +43,6 @@ export function Hero() {
       subtitle: t(locale, "home.hero.trustPostSub", "za manje od minut"),
     },
   ];
-  const availabilityLabelSlugs = new Set(["selidbe", "ciscenje", "bastovanstvo"]);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadCategorySlides() {
-      try {
-        const res = await fetch("/api/stats/handymen-by-category", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as {
-          items?: { slug: string; label: string; count: number }[];
-        };
-        if (cancelled) return;
-        const normalized = (data.items ?? []).filter((item) => Number.isFinite(item.count));
-        setCategorySlides((prev) => (sameSlides(prev, normalized) ? prev : normalized));
-        setActiveCategoryIndex((prev) => {
-          if (normalized.length === 0) return 0;
-          return Math.min(prev, normalized.length - 1);
-        });
-      } catch {
-        // Silent fallback — hero i dalje radi bez ovog bloka.
-      }
-    }
-
-    void loadCategorySlides();
-    const refreshId = window.setInterval(() => {
-      void loadCategorySlides();
-    }, 30000);
-    const onFocus = () => {
-      void loadCategorySlides();
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") {
-        void loadCategorySlides();
-      }
-    };
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(refreshId);
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,57 +60,11 @@ export function Hero() {
     }
 
     void loadHandymanCount();
-    const refreshId = window.setInterval(() => {
-      void loadHandymanCount();
-    }, 30000);
 
     return () => {
       cancelled = true;
-      window.clearInterval(refreshId);
     };
   }, []);
-
-  useEffect(() => {
-    if (categorySlides.length <= 1) return;
-    const id = window.setInterval(() => {
-      setActiveCategoryIndex((prev) => (prev + 1) % categorySlides.length);
-    }, 3200);
-    return () => window.clearInterval(id);
-  }, [categorySlides.length]);
-
-  const trustTitleClass = (title: string) =>
-    /^\d+\+$/.test(title) ? "text-xl leading-none text-white" : "text-[12px] leading-tight text-white";
-
-  const handleCategoryTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    setTouchStartX(e.touches[0]?.clientX ?? null);
-  };
-
-  const handleCategoryTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
-    if (touchStartX == null || categorySlides.length <= 1) return;
-    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
-    const diff = endX - touchStartX;
-    const threshold = 40;
-    if (Math.abs(diff) < threshold) {
-      setTouchStartX(null);
-      return;
-    }
-    if (diff < 0) {
-      setActiveCategoryIndex((prev) => (prev + 1) % categorySlides.length);
-    } else {
-      setActiveCategoryIndex((prev) => (prev - 1 + categorySlides.length) % categorySlides.length);
-    }
-    setTouchStartX(null);
-  };
-
-  const categoryCountLabel = (item: { slug: string; count: number }) => {
-    if (availabilityLabelSlugs.has(item.slug)) {
-      return t(locale, "home.hero.countAvailable", "{n} dostupnih").replace("{n}", String(item.count));
-    }
-    return item.count === 1
-      ? t(locale, "home.hero.countOne", "1 majstor")
-      : t(locale, "home.hero.countMany", "{n} majstora").replace("{n}", String(item.count));
-  };
-  const desktopCategorySlides = categorySlides.slice(0, 8);
 
   return (
     <section
@@ -295,92 +186,16 @@ export function Hero() {
           </p>
         ) : null}
 
-        <div className="mx-auto mt-4 w-full max-w-3xl text-left sm:mt-5 md:max-w-5xl md:rounded-3xl md:border md:border-slate-200/20 md:bg-slate-950/28 md:p-4 md:shadow-[0_14px_38px_rgba(2,6,23,0.32)]">
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            {trustItems.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-slate-200/25 bg-slate-900/35 px-3 py-3 shadow-[0_8px_20px_rgba(2,6,23,0.22)] backdrop-blur-sm md:bg-slate-900/50"
-              >
-                <p
-                  className={`font-extrabold drop-shadow-[0_0_6px_rgba(148,163,184,0.2)] ${trustTitleClass(item.title)}`}
-                >
-                  {item.title}
-                </p>
-                <p className="mt-1 text-[11px] font-semibold leading-tight text-slate-100">{item.subtitle}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {categorySlides.length > 0 ? (
-          <div className="mx-auto mt-4 w-full max-w-3xl text-left sm:mt-5 md:max-w-5xl md:rounded-3xl md:border md:border-violet-200/25 md:bg-slate-950/30 md:p-4 md:shadow-[0_16px_40px_rgba(15,23,42,0.34)]">
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-200/90 md:mb-3 md:text-[11px]">
-              {t(locale, "home.hero.availableServices", "Dostupne usluge na platformi")}
-            </p>
-
-            <div
-              className="overflow-hidden sm:hidden"
-              onTouchStart={handleCategoryTouchStart}
-              onTouchEnd={handleCategoryTouchEnd}
-            >
-              <div
-                className="flex transition-transform duration-500 ease-out"
-                style={{ transform: `translateX(-${activeCategoryIndex * 100}%)` }}
-              >
-                {categorySlides.map((item) => (
-                  <div key={item.slug} className="w-full shrink-0 px-0.5">
-                    <Link
-                      href={`/category/${item.slug}`}
-                      className="block rounded-2xl border border-violet-200/35 bg-gradient-to-br from-violet-500/16 to-slate-900/20 px-4 py-3 shadow-[0_0_24px_rgba(139,92,246,0.22)] backdrop-blur-sm transition hover:brightness-110 active:scale-[0.99]"
-                    >
-                      <p className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.32)]">
-                        {t(locale, `categoryNames.${item.slug}`, item.label)}
-                      </p>
-                      <p className="mt-1 text-xs font-semibold text-slate-100">{categoryCountLabel(item)}</p>
-                    </Link>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 flex items-center justify-center gap-1.5">
-                {categorySlides.map((item, idx) => (
-                  <button
-                    key={item.slug}
-                    type="button"
-                    onClick={() => setActiveCategoryIndex(idx)}
-                    className={`h-1.5 rounded-full transition-all ${
-                      activeCategoryIndex === idx ? "w-5 bg-white" : "w-2 bg-white/40"
-                    }`}
-                    aria-label={t(locale, "home.hero.showCategory", "Prikaži kategoriju {n}").replace("{n}", String(idx + 1))}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="hidden gap-2.5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-              {desktopCategorySlides.map((item) => (
-                <Link
-                  key={item.slug}
-                  href={`/category/${item.slug}`}
-                  className="rounded-2xl border border-violet-200/35 bg-gradient-to-br from-violet-500/16 to-slate-900/20 px-3 py-3 shadow-[0_0_24px_rgba(139,92,246,0.22)] backdrop-blur-sm transition hover:brightness-110 md:min-h-[84px]"
-                >
-                  <p className="text-sm font-extrabold leading-tight text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.32)]">
-                    {t(locale, `categoryNames.${item.slug}`, item.label)}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-slate-100">{categoryCountLabel(item)}</p>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-3 hidden sm:block">
-              <Link
-                href="/categories"
-                className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-100/90 underline underline-offset-4 hover:text-white"
-              >
-                {t(locale, "common.buttons.viewCategories", "Pogledaj sve kategorije")}
-              </Link>
-            </div>
-          </div>
-        ) : null}
+        <ul className="mx-auto mt-5 flex max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] font-semibold text-white/95">
+          {trustItems.map((item) => (
+            <li key={item.title} className="inline-flex items-center gap-1.5 drop-shadow">
+              <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] text-white" aria-hidden>
+                ✓
+              </span>
+              {/^\d+\+$/.test(item.title) ? `${item.title} ${item.subtitle}` : item.subtitle}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
