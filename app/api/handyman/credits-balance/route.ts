@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { isCreditsRequired } from "@/lib/credits";
 
 export const dynamic = "force-dynamic";
 
@@ -17,5 +18,6 @@ export async function GET() {
   return NextResponse.json({
     ok: true,
     balance: profile?.creditsBalance ?? 0,
+    creditsRequired: isCreditsRequired(),
   });
 }

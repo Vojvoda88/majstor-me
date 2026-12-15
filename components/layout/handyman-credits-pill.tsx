@@ -1,24 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import { Coins } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LOW_CREDITS_THRESHOLD } from "@/lib/credits";
+import { useHandymanCredits } from "@/hooks/use-handyman-credits";
 
 /** Kompaktan prikaz salda u headeru (samo majstori). */
 export function HandymanCreditsPill() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["handyman-credits-balance"],
-    queryFn: async () => {
-      const res = await fetch("/api/handyman/credits-balance", { credentials: "include" });
-      const json = (await res.json()) as { ok?: boolean; balance?: number };
-      if (!json.ok) return null;
-      return json.balance ?? 0;
-    },
-    staleTime: 30_000,
-    refetchOnWindowFocus: true,
-  });
+  const { data: info, isLoading } = useHandymanCredits();
 
   if (isLoading) {
     return (
@@ -29,7 +19,9 @@ export function HandymanCreditsPill() {
     );
   }
 
-  if (data == null) return null;
+  // Dok su kontakti besplatni, kredite i dopunu ne prikazujemo.
+  if (info == null || !info.creditsRequired) return null;
+  const data = info.balance;
 
   const low = data > 0 && data < LOW_CREDITS_THRESHOLD;
 

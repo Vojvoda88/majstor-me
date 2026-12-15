@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { isCreditsRequired } from "@/lib/credits";
 import Link from "next/link";
 import { CashActivationForm } from "@/components/credits/cash-activation-form";
 import { getSupportEmail, getSupportPhone } from "@/lib/support-contact";
@@ -15,6 +16,7 @@ export default async function CashActivationPage() {
   const session = await auth();
   if (!session) redirect("/login");
   if (session.user.role !== "HANDYMAN") redirect("/");
+  if (!isCreditsRequired()) redirect("/dashboard/handyman");
 
   const { prisma } = await import("@/lib/db");
   const user = await prisma.user.findUnique({

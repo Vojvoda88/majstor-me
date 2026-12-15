@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CREDIT_PACKAGES } from "@/lib/credit-packages";
-import { LOW_CREDITS_THRESHOLD } from "@/lib/credits";
+import { LOW_CREDITS_THRESHOLD, isCreditsRequired } from "@/lib/credits";
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { isPaymentConfigured, isStripeWebhookConfigured } from "@/lib/payment";
 import { CreditPackagesPremium } from "@/components/credits/credit-packages-premium";
@@ -24,6 +24,8 @@ export default async function HandymanCreditsPage({
   const locale = normalizeLocale(headers().get(LOCALE_HEADER));
   if (!session) redirect("/login");
   if (session.user.role !== "HANDYMAN") redirect("/");
+  // Dok su kontakti besplatni, kupovina kredita (kartica / keš) nije dostupna.
+  if (!isCreditsRequired()) redirect("/dashboard/handyman");
 
   const params = await searchParams;
   const { prisma } = await import("@/lib/db");

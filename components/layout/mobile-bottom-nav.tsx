@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { LayoutDashboard, FolderOpen, Coins, User, FilePlus, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useHandymanCredits } from "@/hooks/use-handyman-credits";
 
 /**
  * Sticky bottom navigacija (samo mobilni, dashboard). Desktop ne diramo.
@@ -12,6 +13,8 @@ import { cn } from "@/lib/utils";
 export function MobileBottomNav() {
   const { data: session, status } = useSession();
   const pathname = usePathname();
+  const { data: creditsInfo } = useHandymanCredits(status === "authenticated" && session?.user?.role === "HANDYMAN");
+  const showCredits = creditsInfo?.creditsRequired === true;
 
   if (status !== "authenticated" || !session?.user) return null;
 
@@ -29,12 +32,16 @@ export function MobileBottomNav() {
           icon: FolderOpen,
           match: /^\/categories/,
         },
-        {
-          href: "/dashboard/handyman/credits",
-          label: "Krediti",
-          icon: Coins,
-          match: /^\/dashboard\/handyman\/credits/,
-        },
+        ...(showCredits
+          ? [
+              {
+                href: "/dashboard/handyman/credits",
+                label: "Krediti",
+                icon: Coins,
+                match: /^\/dashboard\/handyman\/credits/,
+              },
+            ]
+          : []),
         {
           href: "/dashboard/handyman/profile",
           label: "Profil",

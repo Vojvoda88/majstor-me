@@ -298,19 +298,21 @@ export default async function HandymanDashboardPage({
         <div id="credits" className="rounded-xl bg-white p-6 shadow-sm transition hover:shadow-md scroll-mt-24">
           <p className="text-sm font-medium text-[#64748B]">{t(locale, "handymanDashboard.credits", "Krediti")}</p>
           <p className="mt-1 text-2xl font-bold text-[#0F172A]">{(profile as { creditsBalance?: number }).creditsBalance ?? 0}</p>
-          {(profile as { creditsBalance?: number }).creditsBalance !== undefined &&
+          {isCreditsRequired() && (profile as { creditsBalance?: number }).creditsBalance !== undefined &&
             ((profile as { creditsBalance?: number }).creditsBalance ?? 0) < LOW_CREDITS_THRESHOLD &&
             ((profile as { creditsBalance?: number }).creditsBalance ?? 0) > 0 && (
             <p className="mt-1 text-xs font-medium text-amber-600">
               {t(locale, "handymanDashboard.lowCredits", "Malo kredita — dopunite prije nego što vam zatreba kontakt.")}
             </p>
           )}
-          <Link
-            href="/dashboard/handyman/credits"
-            className="mt-2 inline-block text-sm font-semibold text-blue-600 hover:underline"
-          >
-            {isPaymentConfigured() ? `${t(locale, "handymanDashboard.buyCredits", "Kupi kredite")} →` : `${t(locale, "handymanDashboard.activateCredits", "Aktiviraj kredite")} →`}
-          </Link>
+          {isCreditsRequired() && (
+            <Link
+              href="/dashboard/handyman/credits"
+              className="mt-2 inline-block text-sm font-semibold text-blue-600 hover:underline"
+            >
+              {isPaymentConfigured() ? `${t(locale, "handymanDashboard.buyCredits", "Kupi kredite")} →` : `${t(locale, "handymanDashboard.activateCredits", "Aktiviraj kredite")} →`}
+            </Link>
+          )}
           <p className="mt-1 text-xs text-[#94A3B8]">
             {isCreditsRequired()
               ? t(locale, "handymanDashboard.creditsPolicy", "Obično 200–400 kredita po kontaktu")
