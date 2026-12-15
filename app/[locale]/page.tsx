@@ -19,6 +19,7 @@ import {
 } from "@/lib/seo-brand";
 import { buildAlternates, getLocaleFromHeaderValue, localizedPath } from "@/lib/i18n/seo";
 import { getHandymanStartBonusCredits } from "@/lib/handyman-start-bonus";
+import { isCreditsRequired } from "@/lib/credits";
 
 const siteUrl = getSiteUrl();
 
@@ -81,7 +82,7 @@ export default async function HomePage({
         </div>
         <div className="relative animate-fade-up pt-3 md:pt-5" style={{ animationDelay: "0.08s", animationFillMode: "both" }}>
           <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/85 to-transparent" />
-          <HowItWorksForHandymen startBonusCredits={startBonusCredits} />
+          <HowItWorksForHandymen startBonusCredits={startBonusCredits} contactsFree={!isCreditsRequired()} />
         </div>
         <div className="relative animate-fade-up pt-3 md:pt-5" style={{ animationDelay: "0.14s", animationFillMode: "both" }}>
           <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-slate-200/85 to-transparent" />

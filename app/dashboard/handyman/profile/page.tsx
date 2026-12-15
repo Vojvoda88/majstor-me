@@ -10,6 +10,7 @@ import { isHandymanAiSuggestConfigured } from "@/lib/ai-handyman-suggest";
 import { headers } from "next/headers";
 import { LOCALE_HEADER, normalizeLocale } from "@/lib/i18n/config";
 import { t } from "@/lib/i18n/messages";
+import { isCreditsRequired } from "@/lib/credits";
 
 export const dynamic = "force-dynamic";
 
@@ -47,9 +48,11 @@ export default async function HandymanProfilePage() {
           <Link href="/kako-radi-majstori" className="font-semibold text-blue-700 underline underline-offset-2">
             Kako radi za majstore
           </Link>
-          <Link href="/kako-radi-majstori#krediti" className="font-semibold text-blue-700 underline underline-offset-2">
-            Kako rade krediti
-          </Link>
+          {isCreditsRequired() && (
+            <Link href="/kako-radi-majstori#krediti" className="font-semibold text-blue-700 underline underline-offset-2">
+              Kako rade krediti
+            </Link>
+          )}
         </div>
       </div>
       {onboarding.percent < 100 && (

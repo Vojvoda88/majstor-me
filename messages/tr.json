@@ -129,7 +129,11 @@
       ],
       "creditNote": "Krediler abonelik degildir. Sadece istediginiz is icin iletisim actiginizda kullanilir.",
       "registerCta": "Usta olarak kayit ol",
-      "creditsCta": "Krediler nasil calisir?"
+      "creditsCta": "Krediler nasil calisir?",
+      "subtitleFree": "Ustalar için ücretsiz. İş bildirimleri alın ve hangi müşteriye döneceğinizi siz seçin.",
+      "badgeFree": "Ücretsiz • Anında bildirim",
+      "creditNoteFree": "Müşteri iletişim bilgisi şu anda ücretsiz. Her iş için sınırlı sayıda usta — hızlı yanıt verin.",
+      "detailsCta": "Ustalar için ayrıntılar"
     }
   },
   "auth": {

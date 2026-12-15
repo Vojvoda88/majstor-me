@@ -129,7 +129,11 @@
       ],
       "creditNote": "Credits are not a subscription. They are spent only when you unlock a contact for a job you want.",
       "registerCta": "Register as a handyman",
-      "creditsCta": "How do credits work?"
+      "creditsCta": "How do credits work?",
+      "subtitleFree": "Free for tradespeople. Get notified about jobs and choose which clients to contact.",
+      "badgeFree": "Free • Instant notifications",
+      "creditNoteFree": "Client contacts are currently free. Each job is open to a limited number of tradespeople — reply fast.",
+      "detailsCta": "Details for tradespeople"
     }
   },
   "auth": {

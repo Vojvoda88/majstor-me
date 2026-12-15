@@ -59,7 +59,7 @@ const HANDYMAN_STEPS = [
     n: 3,
     icon: Unlock,
     title: "Javljate se samo kada želite",
-    desc: "Ako vam posao odgovara, otključate kontakt i direktno se dogovarate sa klijentom.",
+    desc: "Ako vam posao odgovara, uzmete kontakt i direktno se dogovarate sa klijentom.",
     featured: false as const,
   },
 ] as const;
@@ -243,7 +243,14 @@ export function HowItWorksForUsers() {
   );
 }
 
-export function HowItWorksForHandymen({ startBonusCredits }: { startBonusCredits: number }) {
+export function HowItWorksForHandymen({
+  startBonusCredits,
+  contactsFree = false,
+}: {
+  startBonusCredits: number;
+  /** Krediti isključeni (CREDITS_REQUIRED=false) — bez priče o kreditima. */
+  contactsFree?: boolean;
+}) {
   const locale = useUiLanguage();
   const startBonusLabel = formatHandymanStartBonusCredits(startBonusCredits);
   const { registerCta, secondaryCta } = usePublicCta();
@@ -269,13 +276,17 @@ export function HowItWorksForHandymen({ startBonusCredits }: { startBonusCredits
                 {t(locale, "home.howHandymen.title", "Za majstore")}
               </h2>
               <p className="mt-2.5 text-[15px] font-medium leading-relaxed text-slate-600 sm:text-base md:text-lg">
-                {t(locale, "home.howHandymen.subtitle", "Tri jednostavna koraka: napravite profil, dobijate obavještenja i birate kada želite da se javite.")}
+                {contactsFree
+                  ? t(locale, "home.howHandymen.subtitleFree", "Besplatno za majstore. Dobijate obavještenja o poslovima i sami birate kome ćete se javiti.")
+                  : t(locale, "home.howHandymen.subtitle", "Tri jednostavna koraka: napravite profil, dobijate obavještenja i birate kada želite da se javite.")}
               </p>
             </div>
             <div className="inline-flex max-w-[min(100%,20rem)] flex-col gap-1.5 sm:max-w-none sm:flex-row sm:items-center sm:gap-2">
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200/90 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-[0_8px_20px_-16px_rgba(15,23,42,0.45)]">
                 <ShieldTruth />
-                {t(locale, "home.howHandymen.badgeNoSubscription", "Bez pretplate")}
+                {contactsFree
+                  ? t(locale, "home.howHandymen.badgeFree", "Besplatno • Obavještenja odmah")
+                  : t(locale, "home.howHandymen.badgeNoSubscription", "Bez pretplate")}
               </div>
             </div>
           </div>
@@ -290,7 +301,9 @@ export function HowItWorksForHandymen({ startBonusCredits }: { startBonusCredits
 
           <div className="mt-5 rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-4 text-center sm:px-6">
             <p className="text-sm font-medium leading-relaxed text-slate-700 sm:text-[15px]">
-              {t(locale, "home.howHandymen.creditNote", `Nakon odobrenja profila dobijate ${startBonusLabel} start kredita.`)}
+              {contactsFree
+                ? t(locale, "home.howHandymen.creditNoteFree", "Kontakt klijenta je trenutno besplatan. Kontakt za jedan posao dobija ograničen broj majstora — javite se brzo.")
+                : t(locale, "home.howHandymen.creditNote", `Nakon odobrenja profila dobijate ${startBonusLabel} start kredita.`)}
             </p>
           </div>
 
@@ -315,10 +328,12 @@ export function HowItWorksForHandymen({ startBonusCredits }: { startBonusCredits
           </div>
           <p className="mt-3 text-center">
             <Link
-              href="/kako-radi-majstori#krediti"
+              href={contactsFree ? "/kako-radi-majstori" : "/kako-radi-majstori#krediti"}
               className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-300/90 bg-white/95 px-5 py-2 text-sm font-bold text-brand-navy shadow-[0_10px_24px_-18px_rgba(15,23,42,0.42)] transition hover:border-slate-400/80 hover:bg-white"
             >
-              {t(locale, "home.howHandymen.creditsCta", "Kako rade krediti?")}
+              {contactsFree
+                ? t(locale, "home.howHandymen.detailsCta", "Detaljno za majstore")
+                : t(locale, "home.howHandymen.creditsCta", "Kako rade krediti?")}
             </Link>
           </p>
         </div>

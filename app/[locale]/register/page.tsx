@@ -13,14 +13,16 @@ import { buildAlternates, getLocaleFromHeaderValue, LOCALE_HEADER, localizedPath
 import { t } from "@/lib/i18n/messages";
 import { isGoogleAuthConfigured } from "@/lib/auth/google-auth-enabled";
 import { getHandymanStartBonusCredits } from "@/lib/handyman-start-bonus";
+import { isCreditsRequired } from "@/lib/credits";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = getLocaleFromHeaderValue(headers().get(LOCALE_HEADER));
   const base = getSiteUrl();
   return {
     title: "Registracija",
-    description:
-      "Novi nalog: korisnik (besplatna objava zahtjeva) ili majstor (bez pretplate; krediti za otključavanje kontakta).",
+    description: isCreditsRequired()
+      ? "Novi nalog: korisnik (besplatna objava zahtjeva) ili majstor (bez pretplate; krediti za otključavanje kontakta)."
+      : "Novi nalog: korisnik (besplatna objava zahtjeva) ili majstor (besplatno, bez pretplate).",
     robots: { index: false, follow: false },
     alternates: buildAlternates(base, "/register", locale),
     openGraph: {
@@ -105,7 +107,7 @@ export default async function RegisterPage({
               </div>
             </>
           )}
-          <RegisterForm defaultRole={defaultRole} inviteToken={inviteToken} startBonusCredits={startBonusCredits} />
+          <RegisterForm defaultRole={defaultRole} inviteToken={inviteToken} startBonusCredits={startBonusCredits} contactsFree={!isCreditsRequired()} />
           <p className="mt-6 text-center">
             <Link href="/">
               <Button variant="ghost" size="sm">← {t(locale, "common.buttons.backHome", "Nazad na početnu")}</Button>

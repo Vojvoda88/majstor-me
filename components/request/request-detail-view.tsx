@@ -288,7 +288,9 @@ export async function RequestDetailView({
           )}
           {session?.user?.role === "HANDYMAN" && !isOwner && (
             <div className="rounded-3xl border border-amber-200/60 bg-gradient-to-br from-amber-50/90 via-white to-slate-50 p-6 shadow-inner md:p-7">
-              <h3 className="font-display text-lg font-bold text-brand-navy">{t(locale, "requestDetail.unlockTitle", "Otključaj kontakt za ovaj posao")}</h3>
+              <h3 className="font-display text-lg font-bold text-brand-navy">{creditsOn
+                  ? t(locale, "requestDetail.unlockTitle", "Otključaj kontakt za ovaj posao")
+                  : "Javite se kupcu za ovaj posao"}</h3>
               {creditsOn ? (
                 <>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">

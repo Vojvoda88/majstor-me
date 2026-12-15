@@ -42,7 +42,7 @@ const CONTACT_COPY: Record<
     backHome: "Nazad na pocetnu",
     heading: "Kontakt i podrska",
     intro:
-      "Za pitanja oko naloga, oglasa, kredita ili tehnickog problema javite se putem emaila, poziva, Vibera ili WhatsApp-a - isti broj vazi za sve tri aplikacije.",
+      "Za pitanja oko naloga, oglasa ili tehnickog problema javite se putem emaila, poziva, Vibera ili WhatsApp-a - isti broj vazi za sve tri aplikacije.",
     emailLabel: "Email",
     emailCta: "Posalji poruku (otvara email)",
     phoneLabel: "Telefon (poziv, Viber, WhatsApp)",
@@ -60,7 +60,7 @@ const CONTACT_COPY: Record<
     backHome: "Back to home",
     heading: "Contact and support",
     intro:
-      "For account, request, credits, or technical questions, contact us by email, phone call, Viber, or WhatsApp - the same number is valid for all three channels.",
+      "For account, request, or technical questions, contact us by email, phone call, Viber, or WhatsApp - the same number is valid for all three channels.",
     emailLabel: "Email",
     emailCta: "Send message (opens email)",
     phoneLabel: "Phone (call, Viber, WhatsApp)",
@@ -78,7 +78,7 @@ const CONTACT_COPY: Record<
     backHome: "Nazad domoy",
     heading: "Kontakty i podderzhka",
     intro:
-      "Po voprosam akkaunta, zayavki, kreditov ili tekhnicheskikh problemov svyazhites s nami po email, zvonku, Viber ili WhatsApp - odin i tot zhe nomer dlya vsekh trekh kanalov.",
+      "Po voprosam akkaunta, zayavok ili tekhnicheskikh problemov svyazhites s nami po email, zvonku, Viber ili WhatsApp - odin i tot zhe nomer dlya vsekh trekh kanalov.",
     emailLabel: "Email",
     emailCta: "Otpravit soobshchenie (otkryvaet email)",
     phoneLabel: "Telefon (zvonok, Viber, WhatsApp)",
@@ -96,7 +96,7 @@ const CONTACT_COPY: Record<
     backHome: "Ana sayfaya don",
     heading: "Iletisim ve destek",
     intro:
-      "Hesap, is talebi, kredi veya teknik sorunlar icin bize email, telefon, Viber veya WhatsApp ile ulasin - ayni numara uc kanal icin de gecerlidir.",
+      "Hesap, is talebi veya teknik sorunlar icin bize email, telefon, Viber veya WhatsApp ile ulasin - ayni numara uc kanal icin de gecerlidir.",
     emailLabel: "Email",
     emailCta: "Mesaj gonder (email acilir)",
     phoneLabel: "Telefon (arama, Viber, WhatsApp)",

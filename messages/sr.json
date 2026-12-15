@@ -129,7 +129,11 @@
       ],
       "creditNote": "Krediti nijesu pretplata. Troše se samo kada otključate kontakt za posao koji želite.",
       "registerCta": "Registruj se kao majstor",
-      "creditsCta": "Kako rade krediti?"
+      "creditsCta": "Kako rade krediti?",
+      "subtitleFree": "Besplatno za majstore. Dobijate obavještenja o poslovima i sami birate kome ćete se javiti.",
+      "badgeFree": "Besplatno • Obavještenja odmah",
+      "creditNoteFree": "Kontakt klijenta je trenutno besplatan. Kontakt za jedan posao dobija ograničen broj majstora — javite se brzo.",
+      "detailsCta": "Detaljno za majstore"
     }
   },
   "auth": {

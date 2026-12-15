@@ -296,8 +296,12 @@ export default async function HandymanDashboardPage({
           <p className="mt-1 text-2xl font-bold text-[#16A34A]">{acceptedCount}</p>
         </div>
         <div id="credits" className="rounded-xl bg-white p-6 shadow-sm transition hover:shadow-md scroll-mt-24">
-          <p className="text-sm font-medium text-[#64748B]">{t(locale, "handymanDashboard.credits", "Krediti")}</p>
-          <p className="mt-1 text-2xl font-bold text-[#0F172A]">{(profile as { creditsBalance?: number }).creditsBalance ?? 0}</p>
+          <p className="text-sm font-medium text-[#64748B]">
+            {isCreditsRequired() ? t(locale, "handymanDashboard.credits", "Krediti") : "Kontakt klijenta"}
+          </p>
+          <p className="mt-1 text-2xl font-bold text-[#0F172A]">
+            {isCreditsRequired() ? (profile as { creditsBalance?: number }).creditsBalance ?? 0 : <span className="text-[#16A34A]">Besplatno</span>}
+          </p>
           {isCreditsRequired() && (profile as { creditsBalance?: number }).creditsBalance !== undefined &&
             ((profile as { creditsBalance?: number }).creditsBalance ?? 0) < LOW_CREDITS_THRESHOLD &&
             ((profile as { creditsBalance?: number }).creditsBalance ?? 0) > 0 && (
@@ -337,16 +341,18 @@ export default async function HandymanDashboardPage({
             <strong>2.</strong> Stižu vam obavještenja za relevantne poslove.
           </p>
           <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-            <strong>3.</strong> Otključate kontakt samo kad želite.
+            <strong>3.</strong> Uzmete kontakt kad vam posao odgovara.
           </p>
         </div>
         <div className="mt-3 flex flex-wrap gap-3 text-sm">
           <Link href="/kako-radi-majstori" className="font-semibold text-blue-600 hover:underline">
             Kako radi za majstore →
           </Link>
-          <Link href="/kako-radi-majstori#krediti" className="font-semibold text-blue-600 hover:underline">
-            Kako rade krediti →
-          </Link>
+          {isCreditsRequired() && (
+            <Link href="/kako-radi-majstori#krediti" className="font-semibold text-blue-600 hover:underline">
+              Kako rade krediti →
+            </Link>
+          )}
         </div>
       </div>
 
@@ -374,8 +380,8 @@ export default async function HandymanDashboardPage({
           </>
         ) : (
           <p className="mt-3 text-sm text-slate-600">
-            U ovom okruženju otključavanje kontakta je trenutno bez kredita — i dalje potvrdite kontakt prije nego što
-            vidite broj telefona.
+            Kontakt klijenta je trenutno besplatan. Kontakt za jedan posao dobija ograničen broj majstora — javite se
+            čim stigne obavještenje.
           </p>
         )}
       </div>

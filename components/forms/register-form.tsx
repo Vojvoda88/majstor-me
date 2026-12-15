@@ -114,10 +114,13 @@ export function RegisterForm({
   defaultRole = "USER",
   inviteToken,
   startBonusCredits,
+  contactsFree = false,
 }: {
   defaultRole?: "USER" | "HANDYMAN";
   inviteToken?: string;
   startBonusCredits: number;
+  /** Krediti isključeni — bez priče o kreditima. */
+  contactsFree?: boolean;
 }) {
   const language = useUiLanguage();
   const copy = REGISTER_COPY[language];
@@ -291,10 +294,19 @@ export function RegisterForm({
             </div>
             {role === "HANDYMAN" && (
               <div className="rounded-lg border border-amber-100 bg-amber-50/70 px-3 py-2.5 text-xs leading-relaxed text-slate-700">
-                <strong className="font-semibold text-slate-800">Za majstore:</strong> Registracija je besplatna; dobijate{" "}
-                {formatHandymanStartBonusCredits(startBonusCredits)} start kredita. Nema pretplate — krediti idu na
-                otključavanje kontakta kad vam posao odgovara (standardni, nije hitno posao = {STANDARD_LEAD_CREDITS}{" "}
-                kredita). Admin kratko odobri profil prije punog pristupa poslovima.
+                <strong className="font-semibold text-slate-800">Za majstore:</strong>{" "}
+                {contactsFree ? (
+                  <>
+                    Registracija je besplatna, a trenutno i kontakt klijenta. Nema pretplate. Admin kratko odobri profil
+                    prije punog pristupa poslovima.
+                  </>
+                ) : (
+                  <>
+                    Registracija je besplatna; dobijate {formatHandymanStartBonusCredits(startBonusCredits)} start kredita.
+                    Nema pretplate — krediti idu na otključavanje kontakta kad vam posao odgovara (standardni, nije hitno
+                    posao = {STANDARD_LEAD_CREDITS} kredita). Admin kratko odobri profil prije punog pristupa poslovima.
+                  </>
+                )}
               </div>
             )}
           </div>

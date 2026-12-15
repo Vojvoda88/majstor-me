@@ -130,8 +130,7 @@ export function SendOfferForm({ requestId }: { requestId: string }) {
       <CardHeader>
         <CardTitle className="font-display text-xl">Pošalji ponudu</CardTitle>
         <CardDescription className="text-slate-600">
-          Ponuda je dostupna nakon otključavanja kontakta. Pošaljite ponudu za manje od 2&nbsp;€ u odnosu na klasične oglase — plaćate
-          samo kada želite kontakt, bez pretplate.
+          Ponuda je dostupna kada uzmete kontakt. Možete poslati ponudu ovdje ili odmah pozvati klijenta.
         </CardDescription>
       </CardHeader>
       <CardContent>
