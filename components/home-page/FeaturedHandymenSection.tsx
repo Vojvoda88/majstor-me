@@ -61,17 +61,18 @@ export function FeaturedHandymenSection({ initialItems, total, pageSize = 6 }: P
   }, [hasMore, loading, page, pageSize]);
 
   return (
-    <section id="istaknuti-majstori" className="py-8 md:py-12">
-      <div className="mb-5 flex items-end justify-between gap-3 md:mb-8">
-        <h2 className="font-display text-[1.5rem] font-bold tracking-tight text-slate-900 sm:text-3xl">
+    <section id="istaknuti-majstori" className="py-10 md:py-20">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 md:mb-10">
+        <h2 className="max-w-2xl font-display text-[1.65rem] font-bold tracking-tight text-brand-navy sm:text-3xl md:text-4xl lg:text-[2.35rem]">
           Istaknuti majstori
         </h2>
         <Link
           href="/categories"
-          className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-blue-700 hover:underline"
+          className="inline-flex shrink-0 items-center gap-2 self-start rounded-2xl border border-slate-200/90 bg-white px-4 py-2.5 text-sm font-bold text-brand-navy shadow-sm transition hover:border-blue-200 hover:bg-blue-50/80 md:px-5 md:py-3 md:text-[15px]"
         >
-          Sve usluge ({ACTIVE_PUBLIC_CATEGORY_COUNT})
-          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+          Pogledaj sve kategorije
+          <span className="tabular-nums text-slate-500">({ACTIVE_PUBLIC_CATEGORY_COUNT})</span>
+          <ArrowRight className="h-4 w-4 shrink-0" />
         </Link>
       </div>
 
@@ -99,14 +100,14 @@ export function FeaturedHandymenSection({ initialItems, total, pageSize = 6 }: P
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
             {items.map((item) => (
               <FeaturedHandymanTile key={item.id} item={item} />
             ))}
           </div>
 
           {hasMore ? (
-            <div className="mt-5 flex flex-col items-center gap-2">
+            <div className="mt-8 flex flex-col items-center gap-2">
               {error ? <p className="text-sm font-medium text-red-600">{error}</p> : null}
               <button
                 type="button"
@@ -129,13 +130,16 @@ export function FeaturedHandymenSection({ initialItems, total, pageSize = 6 }: P
             </div>
           ) : null}
 
-          <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl bg-blue-50 px-5 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
-            <p className="text-[15px] font-semibold text-slate-800">
-              Ne znate koga da zovete? Pošaljite jedan zahtjev — javiće vam se majstori kojima posao odgovara.
+          <div className="mt-10 rounded-2xl border border-slate-200/90 bg-gradient-to-br from-slate-50 to-blue-50/40 px-5 py-8 text-center shadow-sm md:px-10 md:py-10">
+            <p className="font-display text-lg font-bold tracking-tight text-brand-navy md:text-xl">
+              Treba vam neki od ovih majstora?
+            </p>
+            <p className="mx-auto mt-2 max-w-xl text-sm font-medium text-slate-600 md:text-base">
+              Pošaljite kratak opis posla — odgovoriće majstori koji mogu da preuzmu rad.
             </p>
             <Link
               href={primaryCta.href}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+              className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-brand-navy px-6 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-brand-navy/90 md:text-[15px]"
             >
               {primaryCta.label}
               <ArrowRight className="h-4 w-4 shrink-0" />
