@@ -7,6 +7,7 @@
 
 import { Prisma } from "@prisma/client";
 import { getCreditsForLead } from "@/lib/lead-tier";
+import { LEAD_FULL_ERROR } from "@/lib/lead-cap";
 
 export function isCreditsRequired(): boolean {
   const raw = (process.env.CREDITS_REQUIRED ?? "").trim().toLowerCase();
@@ -57,7 +58,7 @@ export type SpendCreditsResult =
 
 export type UnlockContactAtomicResult =
   | { ok: true; balanceAfter: number | null; alreadyUnlocked: boolean }
-  | { ok: false; error: string; balance: number };
+  | { ok: false; error: string; balance: number; leadFull?: boolean };
 
 export type LeadInput = {
   urgency: "HITNO_DANAS" | "U_NAREDNA_2_DANA" | "NIJE_HITNO";
@@ -150,9 +151,11 @@ export async function createUnlockAndSpendCreditsAtomic(
     requestId: string;
     creditsRequired: number;
     chargeCredits: boolean;
+    /** Najviše majstora koji smiju otključati ovaj zahtjev (vidi lib/lead-cap.ts). */
+    maxUnlocks?: number;
   }
 ): Promise<UnlockContactAtomicResult> {
-  const { handymanId, requestId, creditsRequired, chargeCredits } = input;
+  const { handymanId, requestId, creditsRequired, chargeCredits, maxUnlocks } = input;
   console.info("[UnlockContactAPI]", {
     step: "tx_start",
     requestId,
@@ -178,6 +181,21 @@ export async function createUnlockAndSpendCreditsAtomic(
           error: `Nemate dovoljno kredita. Potrebno: ${creditsRequired}, imate: ${balance}. Kupite kredite da biste mogli uzeti kontakt.`,
           balance,
         } as const;
+      }
+
+      if (maxUnlocks != null && maxUnlocks > 0) {
+        // Zaključaj red zahtjeva da dva majstora u istoj sekundi ne pređu limit.
+        await tx.$queryRaw`SELECT "id" FROM "requests" WHERE "id" = ${requestId} FOR UPDATE`;
+        const mine = await tx.requestContactUnlock.findFirst({
+          where: { requestId, handymanId },
+          select: { id: true },
+        });
+        if (!mine) {
+          const taken = await tx.requestContactUnlock.count({ where: { requestId } });
+          if (taken >= maxUnlocks) {
+            return { ok: false, error: LEAD_FULL_ERROR, balance, leadFull: true } as const;
+          }
+        }
       }
 
       try {

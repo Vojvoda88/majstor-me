@@ -14,12 +14,15 @@ export function UnlockContactButton({
   alreadyUnlocked,
   creditsRequired,
   insufficientCredits = false,
+  free = false,
   onUnlocked,
 }: {
   requestId: string;
   alreadyUnlocked?: boolean;
   creditsRequired?: number;
   insufficientCredits?: boolean;
+  /** Krediti isključeni: bez potvrde i bez cijene. */
+  free?: boolean;
   onUnlocked?: (data: {
     phone: string;
     address?: string | null;
@@ -58,8 +61,9 @@ export function UnlockContactButton({
       });
       const json = await res.json();
       if (!json.success) {
-        const err = new Error(json.error ?? "Greška") as Error & { needsCredits?: boolean };
+        const err = new Error(json.error ?? "Greška") as Error & { needsCredits?: boolean; leadFull?: boolean };
         err.needsCredits = json.needsCredits === true;
+        err.leadFull = json.leadFull === true;
         throw err;
       }
       return json.data;
@@ -245,7 +249,14 @@ export function UnlockContactButton({
 
       <Button
         type="button"
-        onClick={() => setConfirmOpen(true)}
+        onClick={() => {
+          if (free) {
+            trackFunnel("unlock_clicked", { requestId, creditsRequired: 0 });
+            mutation.mutate();
+            return;
+          }
+          setConfirmOpen(true);
+        }}
         disabled={mutation.isPending}
         className="h-auto min-h-14 w-full gap-2 whitespace-normal rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] px-3 py-3 text-center text-sm font-bold leading-tight text-white shadow-btn-cta hover:brightness-105 disabled:opacity-60 sm:text-base md:h-12 md:min-h-0 md:w-auto md:px-8 md:py-0 md:leading-none"
         size="lg"
@@ -253,7 +264,9 @@ export function UnlockContactButton({
         <Unlock className="h-5 w-5" />
         {mutation.isPending
           ? "Potvrđujem..."
-          : creditsRequired
+          : free
+            ? "Želim ovaj posao — prikaži kontakt"
+            : creditsRequired
             ? `Želim kontakt (${creditsRequired} kredita)`
             : "Želim kontakt"}
       </Button>

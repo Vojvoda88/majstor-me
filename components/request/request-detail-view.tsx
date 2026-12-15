@@ -18,6 +18,7 @@ import { RequestSuccessBanner } from "@/components/request/request-success-banne
 import { RequestChatPanel } from "@/components/chat/request-chat-panel";
 import { InviteHandymanForm } from "@/components/invite/invite-handyman-form";
 import { UnlockContactButton } from "@/components/request/unlock-contact-button";
+import { getMaxUnlocksForCity } from "@/lib/lead-cap";
 import { LeadPriceBreakdown } from "@/components/request/lead-price-breakdown";
 import { UrgencyBadge } from "@/components/request/urgency-badge";
 import { MapPin, Calendar, User, MessageCircle, MessageCircleMore } from "lucide-react";
@@ -72,6 +73,11 @@ export async function RequestDetailView({
   const creditsRequired = getCreditsRequiredForLead(leadInput);
   const creditsBreakdown = getCreditsBreakdown(leadInput);
   const acceptedOffer = req.offers.find((o) => o.status === "ACCEPTED");
+
+  const creditsOn = isCreditsRequired();
+  const maxUnlocks = getMaxUnlocksForCity(req.city);
+  const unlockCount = req.contactUnlocks.length;
+  const leadFull = !handymanUnlocked && unlockCount >= maxUnlocks;
 
   let insufficientCredits = false;
   if (session?.user?.role === "HANDYMAN" && !handymanUnlocked && isCreditsRequired()) {
@@ -283,21 +289,46 @@ export async function RequestDetailView({
           {session?.user?.role === "HANDYMAN" && !isOwner && (
             <div className="rounded-3xl border border-amber-200/60 bg-gradient-to-br from-amber-50/90 via-white to-slate-50 p-6 shadow-inner md:p-7">
               <h3 className="font-display text-lg font-bold text-brand-navy">{t(locale, "requestDetail.unlockTitle", "Otključaj kontakt za ovaj posao")}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                {t(locale, "requestDetail.unlockIntro", "Pregled opisa, grada i slika je besplatan. Plaćate samo kada želite kontakt — bez pretplate.")}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                {t(locale, "requestDetail.unlockSteps", "Prvo otključavate kontakt kreditima. Zatim odmah vidite telefon / Viber / WhatsApp.")}
-              </p>
-              <LeadPriceBreakdown breakdown={creditsBreakdown} />
-              <div className="mt-5">
-                <UnlockContactButton
-                  requestId={req.id}
-                  alreadyUnlocked={handymanUnlocked}
-                  creditsRequired={creditsRequired}
-                  insufficientCredits={insufficientCredits}
-                />
-              </div>
+              {creditsOn ? (
+                <>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                    {t(locale, "requestDetail.unlockIntro", "Pregled opisa, grada i slika je besplatan. Plaćate samo kada želite kontakt — bez pretplate.")}
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    {t(locale, "requestDetail.unlockSteps", "Prvo otključavate kontakt kreditima. Zatim odmah vidite telefon / Viber / WhatsApp.")}
+                  </p>
+                  <LeadPriceBreakdown breakdown={creditsBreakdown} />
+                </>
+              ) : (
+                <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+                  <p className="text-sm font-bold text-emerald-900">
+                    {t(locale, "requestDetail.freeNow", "Kontakt je trenutno besplatan — bez kredita.")}
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-emerald-800">
+                    {t(locale, "requestDetail.freeCap", "Kontakt dobija najviše {max} majstora — oni koji se prvi jave. Javite se brzo.").replace("{max}", String(maxUnlocks))}
+                  </p>
+                </div>
+              )}
+              {!handymanUnlocked && (
+                <p className="mt-3 text-sm font-semibold text-slate-700">
+                  {leadFull
+                    ? t(locale, "requestDetail.leadFull", "Popunjeno — već su se javili majstori.")
+                    : t(locale, "requestDetail.slotsLeft", "Slobodna mjesta: {left} od {max}")
+                        .replace("{left}", String(maxUnlocks - unlockCount))
+                        .replace("{max}", String(maxUnlocks))}
+                </p>
+              )}
+              {!leadFull && (
+                <div className="mt-5">
+                  <UnlockContactButton
+                    requestId={req.id}
+                    alreadyUnlocked={handymanUnlocked}
+                    creditsRequired={creditsOn ? creditsRequired : 0}
+                    insufficientCredits={insufficientCredits}
+                    free={!creditsOn}
+                  />
+                </div>
+              )}
             </div>
           )}
           {isOwner &&

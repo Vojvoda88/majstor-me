@@ -367,7 +367,7 @@
     "buyCredits": "Buy credits",
     "activateCredits": "Activate credits",
     "creditsPolicy": "Usually 200–400 credits per contact (urgency + details; max around 650 with add-ons)",
-    "creditsFreeEnv": "In this environment contact unlock may be free",
+    "creditsFreeEnv": "Unlocking contacts is currently free — reply fast, spots are limited.",
     "systemTitle": "How the system works",
     "systemIntro": "Clients publish requests — you see them in the list. Viewing the description, city, category, and photos is free.",
     "phoneHidden": "You do not see the phone number immediately: you get it only after confirming that you want the contact for that job.",

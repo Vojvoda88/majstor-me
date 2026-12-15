@@ -314,7 +314,7 @@ export default async function HandymanDashboardPage({
           <p className="mt-1 text-xs text-[#94A3B8]">
             {isCreditsRequired()
               ? t(locale, "handymanDashboard.creditsPolicy", "Obično 200–400 kredita po kontaktu")
-              : t(locale, "handymanDashboard.creditsFreeEnv", "U ovom okruženju kontakt može biti bez kredita")}
+              : t(locale, "handymanDashboard.creditsFreeEnv", "Otključavanje kontakta je trenutno besplatno — javite se brzo, mjesta su ograničena.")}
           </p>
         </div>
       </div>

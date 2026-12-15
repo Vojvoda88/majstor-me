@@ -9,6 +9,7 @@ import {
 import { trackFunnelEvent } from "@/lib/funnel-events";
 import { isApprovedForHandymen } from "@/lib/request-approval-gates";
 import { notifyAdminsContactUnlocked } from "@/lib/admin-signals";
+import { getMaxUnlocksForCity } from "@/lib/lead-cap";
 
 export const dynamic = "force-dynamic";
 
@@ -132,7 +133,14 @@ export async function POST(
       requestId,
       creditsRequired,
       chargeCredits: isCreditsRequired(),
+      maxUnlocks: getMaxUnlocksForCity(req.city),
     });
+    if (!unlockResult.ok && unlockResult.leadFull) {
+      return NextResponse.json(
+        { success: false, error: unlockResult.error, leadFull: true },
+        { status: 409 }
+      );
+    }
     if (!unlockResult.ok) {
       return NextResponse.json(
         {
