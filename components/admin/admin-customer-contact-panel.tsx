@@ -174,7 +174,7 @@ export function AdminCustomerContactPanel(props: Props) {
             <a
               href={`viber://forward?text=${encodeURIComponent(text)}`}
               onClick={() => {
-                void navigator.clipboard?.writeText("+" + phoneDigitsForMessaging(viber)).catch(() => {});
+                void navigator.clipboard?.writeText(text).catch(() => {});
                 markSent(tpl);
               }}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7360f2] px-3.5 text-sm font-bold text-white"
