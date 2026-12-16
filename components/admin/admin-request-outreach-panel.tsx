@@ -64,9 +64,11 @@ export function AdminRequestOutreachPanel(props: Props) {
     }
   }, [storageKey]);
 
-  const markSent = (id: string) => {
+  const markSent = (id: string, value = true) => {
     setSent((prev) => {
-      const next = { ...prev, [id]: true };
+      const next = { ...prev };
+      if (value) next[id] = true;
+      else delete next[id];
       try {
         window.localStorage.setItem(storageKey, JSON.stringify(next));
       } catch {
@@ -165,7 +167,14 @@ export function AdminRequestOutreachPanel(props: Props) {
                       <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">uzeo kontakt</span>
                     )}
                     {isSent && !h.unlocked && (
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">poslato</span>
+                      <button
+                        type="button"
+                        onClick={() => markSent(h.userId, false)}
+                        title="Samo znači da si kliknuo dugme — ne da je poruka stigla. Dodirni da skloniš oznaku."
+                        className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800"
+                      >
+                        kliknuto ✕
+                      </button>
                     )}
                     {!h.hasPush && (
                       <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">bez pusha</span>
