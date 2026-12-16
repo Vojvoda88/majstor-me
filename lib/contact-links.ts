@@ -4,6 +4,9 @@
 
 export function phoneDigitsForMessaging(phone: string): string {
   let d = phone.replace(/\D/g, "");
+  if (d.startsWith("00")) d = d.slice(2);
+  // 8 cifara bez nule (npr. 69460931) = crnogorski mobilni bez 0 na početku
+  if (d.length === 8 && /^6/.test(d)) d = "382" + d;
   if (d.startsWith("0") && d.length >= 8) {
     d = "382" + d.slice(1);
   }
