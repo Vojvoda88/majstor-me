@@ -172,8 +172,12 @@ export function AdminCustomerContactPanel(props: Props) {
         <div className="mt-3 flex flex-wrap gap-2">
           {viber ? (
             <a
-              href={`viber://chat?number=%2B${phoneDigitsForMessaging(viber)}&draft=${encodeURIComponent(text)}`}
-              onClick={() => markSent(tpl)}
+              href={`viber://chat?number=%2B${phoneDigitsForMessaging(viber)}`}
+              onClick={() => {
+                void navigator.clipboard?.writeText(text).catch(() => {});
+                setCopied(true);
+                markSent(tpl);
+              }}
               className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7360f2] px-3.5 text-sm font-bold text-white"
             >
               <MessageCircle className="h-4 w-4" aria-hidden /> Viber

@@ -38,7 +38,9 @@ function buildMessage(p: Props, name: string, freeSlots: number): string {
 /** Viber: otvara chat sa već upisanom porukom (draft) — na telefonu sa instaliranim Viberom. */
 function viberLink(phone: string, text: string): string {
   const d = phoneDigitsForMessaging(phone);
-  return `viber://chat?number=%2B${d}&draft=${encodeURIComponent(text)}`;
+  void text;
+  // Novi Viber odbija `draft` ("Zahtev nije dostupan") — otvaramo samo chat, poruka se kopira na klik.
+  return `viber://chat?number=%2B${d}`;
 }
 
 function whatsappLink(phone: string, text: string): string {
@@ -177,7 +179,11 @@ export function AdminRequestOutreachPanel(props: Props) {
                   {viber && (
                     <a
                       href={viberLink(viber, msg)}
-                      onClick={() => markSent(h.userId)}
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(msg).catch(() => {});
+                        setCopied(h.userId);
+                        markSent(h.userId);
+                      }}
                       className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#7360f2] px-3 text-sm font-bold text-white"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden />
