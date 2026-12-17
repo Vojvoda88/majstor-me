@@ -55,6 +55,14 @@ export default async function HandymanProfilePage() {
           )}
         </div>
       </div>
+      {(profileRaw?.workerCategories.length ?? 0) === 0 ? (
+        <div className="mb-6 mt-4 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4">
+          <p className="text-base font-extrabold text-slate-900">Prvo izaberite usluge koje radite</p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-700">
+            Bez izabrane usluge ne dobijate nijedan posao. Označite šta radite u polju „Usluge“ ispod i sačuvajte profil.
+          </p>
+        </div>
+      ) : null}
       {onboarding.percent < 100 && (
         <OnboardingBanner percent={onboarding.percent} steps={onboarding.steps} className="mb-6" />
       )}

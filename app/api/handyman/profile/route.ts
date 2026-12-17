@@ -117,6 +117,13 @@ export async function PATCH(request: Request) {
       whatsappPhone,
     } = parsed.data;
 
+    if (categories.length === 0) {
+      return NextResponse.json(
+        { success: false, error: "Izaberite bar jednu uslugu koju radite." },
+        { status: 400 }
+      );
+    }
+
     if (categories.length > MAX_HANDYMAN_CATEGORIES) {
       return NextResponse.json(
         { success: false, error: "Maksimalno 5 kategorija je dozvoljeno." },

@@ -83,6 +83,11 @@ export default async function HandymanDashboardPage({
       }
     : null;
 
+  // Majstor bez ijedne usluge (npr. registracija preko Google-a) ne dobija poslove → prvo bira usluge.
+  if (profile && profile.categories.length === 0) {
+    redirect("/dashboard/handyman/profile?onboarding=usluge");
+  }
+
   if (!profile) {
     return (
       <div className="mx-auto max-w-5xl px-6 py-8">
