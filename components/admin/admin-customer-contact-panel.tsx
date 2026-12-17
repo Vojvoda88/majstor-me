@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, MessageCircle, Phone } from "lucide-react";
-import { phoneDigitsForMessaging } from "@/lib/contact-links";
+import { phoneDigitsForMessaging, viberHref } from "@/lib/contact-links";
 
 type Template = "primljen" | "majstor" | "pitanje";
 
@@ -172,7 +172,7 @@ export function AdminCustomerContactPanel(props: Props) {
         <div className="mt-3 flex flex-wrap gap-2">
           {viber ? (
             <a
-              href={`viber://forward?text=${encodeURIComponent(text)}`}
+              href={viberHref(viber)}
               onClick={() => {
                 void navigator.clipboard?.writeText(text).catch(() => {});
                 markSent(tpl);

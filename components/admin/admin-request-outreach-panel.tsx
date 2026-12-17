@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, MessageCircle, Phone, Search } from "lucide-react";
-import { phoneDigitsForMessaging } from "@/lib/contact-links";
+import { phoneDigitsForMessaging, viberHref } from "@/lib/contact-links";
 import type { OutreachHandyman } from "@/lib/admin/request-outreach";
 
 type Props = {
@@ -37,11 +37,8 @@ function buildMessage(p: Props, name: string, freeSlots: number): string {
 
 /** Viber: otvara chat sa već upisanom porukom (draft) — na telefonu sa instaliranim Viberom. */
 function viberLink(phone: string, text: string): string {
-  const d = phoneDigitsForMessaging(phone);
-  void d;
-  // viber://chat ne radi u novom Viberu ("Zahtev nije dostupan"). forward otvara Viber sa gotovom porukom,
-  // ti samo izabereš kontakt (broj je kopiran na klik, zalijepi ga u pretragu).
-  return `viber://forward?text=${encodeURIComponent(text)}`;
+  void text; // poruka se kopira na klik, pa je samo zalijepiš u chat
+  return viberHref(phone);
 }
 
 function whatsappLink(phone: string, text: string): string {
