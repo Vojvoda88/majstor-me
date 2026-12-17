@@ -7,6 +7,8 @@ import {
   resolveAdminSearchParams,
 } from "@/lib/admin/admin-ssr-params";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PeriodSelect } from "./period-select";
 import { ADMIN_REQUEST_LIST_SELECT } from "@/lib/admin/admin-prisma-selects";
 import type { Prisma } from "@prisma/client";
 
@@ -98,6 +100,8 @@ export default async function AdminRequestsPage({
     const cityFilter = firstQueryString(raw.city);
     const categoryFilter = firstQueryString(raw.category);
     const searchQ = firstQueryString(raw.search)?.trim();
+    const periodRaw = firstQueryString(raw.period) ?? "";
+    const period = ["danas", "2d", "7d", "30d"].includes(periodRaw) ? periodRaw : "";
     const viewRaw = firstQueryString(raw.view);
     const view: View = (VIEWS.map((v) => v.key) as string[]).includes(viewRaw ?? "") ? (viewRaw as View) : "sve";
     const sortRaw = firstQueryString(raw.sort);
@@ -152,6 +156,22 @@ export default async function AdminRequestsPage({
     if (view === "dogovoreni") and.push({ status: "COMPLETED" });
     if (view === "otpad") and.push({ adminStatus: { in: ["SPAM", "DELETED"] } });
     if (view === "sve" && !adminStatusFilter) and.push({ OR: [{ adminStatus: null }, { adminStatus: { notIn: ["SPAM", "DELETED"] } }] });
+    if (period) {
+      const now = new Date();
+      // "Danas" = od ponoći po crnogorskom vremenu.
+      const since =
+        period === "danas"
+          ? (() => {
+              const tz = "Europe/Podgorica";
+              const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(now);
+              const off =
+                new Date(now.toLocaleString("en-US", { timeZone: tz })).getTime() -
+                new Date(now.toLocaleString("en-US", { timeZone: "UTC" })).getTime();
+              return new Date(new Date(`${ymd}T00:00:00Z`).getTime() - off);
+            })()
+          : new Date(now.getTime() - { "2d": 2, "7d": 7, "30d": 30 }[period as "2d" | "7d" | "30d"] * 24 * 60 * 60 * 1000);
+      and.push({ createdAt: { gte: since } });
+    }
     if (and.length) where.AND = and;
 
     if (adminStatusFilter !== "DELETED" && view !== "otpad") {
@@ -200,12 +220,14 @@ export default async function AdminRequestsPage({
       const q = new URLSearchParams();
       if (v !== "sve") q.set("view", v);
       if (searchQ) q.set("search", searchQ);
+      if (period) q.set("period", period);
       return `/admin/requests${q.toString() ? `?${q}` : ""}`;
     };
     const pageHref = (p: number) => {
       const q = new URLSearchParams();
       if (view !== "sve") q.set("view", view);
       if (searchQ) q.set("search", searchQ);
+      if (period) q.set("period", period);
       if (p > 1) q.set("page", String(p));
       return `/admin/requests${q.toString() ? `?${q}` : ""}`;
     };
@@ -214,11 +236,17 @@ export default async function AdminRequestsPage({
       <div className="mx-auto max-w-3xl space-y-4">
         <div className="flex items-end justify-between gap-3">
           <h1 className="text-2xl font-extrabold text-slate-900">Zahtjevi</h1>
-          <span className="text-sm text-slate-500">{total} ukupno</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-slate-500">{total}</span>
+            <Suspense fallback={null}>
+              <PeriodSelect value={period} />
+            </Suspense>
+          </div>
         </div>
 
         <form action="/admin/requests" className="flex gap-2">
           {view !== "sve" ? <input type="hidden" name="view" value={view} /> : null}
+          {period ? <input type="hidden" name="period" value={period} /> : null}
           <input
             name="search"
             defaultValue={searchQ ?? ""}
