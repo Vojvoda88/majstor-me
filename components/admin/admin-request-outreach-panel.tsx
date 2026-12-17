@@ -22,17 +22,16 @@ function firstName(name: string): string {
 
 function buildMessage(p: Props, name: string, freeSlots: number): string {
   const fn = firstName(name);
-  const hi = fn ? `Poštovani ${fn},` : "Poštovani,";
+  const hi = fn ? `Pozdrav ${fn},` : "Pozdrav,";
   const what = p.title ? `: „${p.title}“` : "";
   return [
     hi,
-    `na BrziMajstor.ME je stigao novi zahtjev za Vašu uslugu (${p.category}, ${p.city})${what}.`,
-    `Slobodnih mjesta: ${freeSlots} od ${p.maxUnlocks} — kontakt dobijaju majstori koji se prvi jave.`,
+    `novi posao za Vas — ${p.category}, ${p.city}${what}.`,
     "",
-    "Pogledajte posao i javite se kupcu (besplatno):",
+    "Javite se kupcu besplatno ovdje:",
     `${p.siteUrl.replace(/\/$/, "")}/request/${p.requestId}`,
     "",
-    "Srdačan pozdrav,",
+    "Uključite obavještenja na sajtu da Vam novi poslovi stižu odmah na telefon.",
     "BrziMajstor.ME",
   ].join("\n");
 }
