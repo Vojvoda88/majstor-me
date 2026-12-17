@@ -1,18 +1,15 @@
 import { requireAdminPermission } from "@/lib/admin/auth";
 import { notFound } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import Image from "next/image";
-import { Badge } from "@/components/ui/badge";
-import { RequestDetailActions } from "./request-detail-actions";
+import { RequestModerationBar } from "./request-moderation-bar";
+import { RequestDeleteButton } from "./request-delete-button";
 import { AdminGuestAccessPanel } from "@/components/admin/admin-guest-access-panel";
 import { RestoreRequestButton } from "./restore-button";
-import { MarkAsBypassAttemptButton } from "@/components/admin/mark-as-bypass-button";
 import { AdminRouteLoadError } from "@/lib/admin/admin-ssr-fallback";
 import { ADMIN_REQUEST_DETAIL_SELECT } from "@/lib/admin/admin-prisma-selects";
 import { logAdminSsrFatal, prismaErrorCode } from "@/lib/admin/admin-ssr-params";
 import { hasPermission } from "@/lib/admin/permissions";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
 import { AdminRequestExtraCategoriesPanel } from "@/components/admin/admin-request-extra-categories-panel";
 import { MarkAgreedButton } from "./mark-agreed-button";
 import { AdminRequestOutreachPanel } from "@/components/admin/admin-request-outreach-panel";
@@ -31,23 +28,6 @@ function isRemoteImage(src?: string | null): boolean {
 }
 
 export const dynamic = "force-dynamic";
-
-const ADMIN_STATUS_LABELS: Record<string, string> = {
-  PENDING_REVIEW: "Na čekanju",
-  DISTRIBUTED: "Distribuiran",
-  HAS_OFFERS: "Ima ponude",
-  CONTACT_UNLOCKED: "Kontakt otključan",
-  CLOSED: "Zatvoren",
-  SPAM: "Spam",
-  DELETED: "Obrisan",
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  OPEN: "Otvoren",
-  IN_PROGRESS: "U toku",
-  COMPLETED: "Završen",
-  CANCELLED: "Otkazan",
-};
 
 export default async function AdminRequestDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { adminRole } = await requireAdminPermission("requests");
@@ -99,34 +79,58 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
   const feedbackMap = await getLatestContactFeedback(prisma, { requestIds: [req.id] }).catch(() => new Map());
   const feedback = feedbackMap.get(req.id) ?? null;
 
+  const isPending = canModeratePending && req.adminStatus !== "DELETED";
+  const statusInfo = humanStatus(req.adminStatus, req.status, req.contactUnlocks.length);
+  const created = new Date(req.createdAt).toLocaleString("sr", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const email = req.requesterEmail ?? req.user?.email ?? null;
+
   return (
-      <div className="space-y-6">
-        <div className="space-y-2">
-          <Link href="/admin/requests" className="text-sm font-medium text-[#2563EB] hover:underline">
-            ← Nazad na listu zahtjeva
-          </Link>
-          <AdminPageHeader
-            title={req.title ?? req.category}
-            description={`${req.category} – ${req.city}`}
-            meta={`ID: ${req.id.slice(0, 8)} · Datum: ${new Date(req.createdAt).toLocaleString("sr")}`}
-          />
+    <div className="mx-auto max-w-3xl space-y-4">
+      <Link href="/admin/requests" className="text-sm font-medium text-[#2563EB] hover:underline">
+        ← Svi zahtjevi
+      </Link>
+
+      {/* 1. Šta i gdje + status */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusInfo.cls}`}>{statusInfo.label}</span>
+          {req.urgency === "HITNO_DANAS" ? (
+            <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">HITNO</span>
+          ) : null}
+          <span className="text-xs text-slate-500">{created}</span>
         </div>
+        <h1 className="mt-2 text-xl font-extrabold leading-snug text-slate-900 sm:text-2xl">{req.title ?? req.category}</h1>
+        <p className="mt-1 text-sm font-semibold text-slate-600">
+          {req.category} · {req.city}
+          {req.address ? ` · ${req.address}` : ""}
+        </p>
+        {req.description ? (
+          <p className="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-[15px] leading-relaxed text-slate-800">{req.description}</p>
+        ) : null}
+        {req.photos.length > 0 ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {req.photos.map((url) => (
+              <a key={url} href={url} target="_blank" rel="noreferrer" className="relative block h-24 w-24 overflow-hidden rounded-xl border border-slate-200">
+                <Image src={url} alt="" width={96} height={96} className="h-full w-full object-cover" unoptimized={isRemoteImage(url)} />
+              </a>
+            ))}
+          </div>
+        ) : null}
+        <p className="mt-3 text-sm text-slate-600">
+          <b className="text-slate-800">{requesterName}</b> · {req.requesterPhone ?? req.user?.phone ?? "bez telefona"}
+          {email ? ` · ${email}` : ""}
+        </p>
+      </section>
 
-        <AdminCustomerContactPanel
-          requestId={req.id}
-          customerName={req.requesterName ?? req.user?.name ?? null}
-          phone={req.requesterPhone ?? req.user?.phone ?? null}
-          viberPhone={req.requesterViberPhone ?? null}
-          whatsappPhone={req.requesterWhatsappPhone ?? null}
-          title={req.title}
-          category={req.category}
-          city={req.city}
-          unlockedNames={req.contactUnlocks.map((u) => u.handyman?.name?.trim() || "Majstor")}
-          feedback={feedback ? { answer: feedback.answer, at: feedback.at.toISOString() } : null}
-          feedbackYesUrl={contactFeedbackUrl(req.id, "da")}
-          feedbackNoUrl={contactFeedbackUrl(req.id, "ne")}
-        />
+      {/* 2. Odluka — odmah na vrhu */}
+      {isPending && canWriteRequests ? (
+        <RequestModerationBar requestId={req.id} requesterPhone={req.requesterPhone} canTrustSafety={canTrustSafety} />
+      ) : null}
 
+      {req.adminStatus === "DELETED" ? <RestoreRequestButton requestId={req.id} /> : null}
+
+      {/* 3. Majstori — kome slati poruku (tek kad je odobren) */}
+      {!isPending && req.adminStatus !== "DELETED" && req.adminStatus !== "SPAM" ? (
         <AdminRequestOutreachPanel
           requestId={req.id}
           category={req.category}
@@ -136,181 +140,95 @@ export default async function AdminRequestDetailPage({ params }: { params: Promi
           handymen={outreach}
           maxUnlocks={getMaxUnlocksForCity(req.city)}
         />
+      ) : null}
 
-        <div id="admin-extra-distribution">
-          <AdminRequestExtraCategoriesPanel
-            requestId={req.id}
-            primaryCategory={req.category}
-            initialExtras={req.extraDistributionCategories}
-            canWrite={canWriteRequests}
-            canDistribute={canDistributeRequestToHandymen({
-              status: req.status,
-              adminStatus: req.adminStatus,
-              deletedAt: req.deletedAt,
-            })}
-            distributionBlockMessage={getDistributionBlockMessageSr({
-              status: req.status,
-              adminStatus: req.adminStatus,
-              deletedAt: req.deletedAt,
-            })}
-          />
+      {/* 4. Kupac — poruke kupcu */}
+      <AdminCustomerContactPanel
+        requestId={req.id}
+        customerName={req.requesterName ?? req.user?.name ?? null}
+        phone={req.requesterPhone ?? req.user?.phone ?? null}
+        viberPhone={req.requesterViberPhone ?? null}
+        whatsappPhone={req.requesterWhatsappPhone ?? null}
+        title={req.title}
+        category={req.category}
+        city={req.city}
+        unlockedNames={req.contactUnlocks.map((u) => u.handyman?.name?.trim() || "Majstor")}
+        feedback={feedback ? { answer: feedback.answer, at: feedback.at.toISOString() } : null}
+        feedbackYesUrl={contactFeedbackUrl(req.id, "da")}
+        feedbackNoUrl={contactFeedbackUrl(req.id, "ne")}
+      />
+
+      {/* 5. Ko je uzeo kontakt */}
+      {req.contactUnlocks.length > 0 ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h2 className="text-base font-bold text-slate-900">Kontakt uzeli ({req.contactUnlocks.length})</h2>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {req.contactUnlocks.map((u) => (
+              <li key={u.id}>
+                <Link href={`/admin/handymen/${u.handymanId}`} className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 hover:underline">
+                  {u.handyman.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {/* 6. Ostalo — rijetko treba */}
+      <details className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <summary className="cursor-pointer list-none text-sm font-bold text-slate-700">
+          Ostale opcije <span className="font-normal text-slate-500">(dodatne usluge, posao dogovoren, link za gosta, brisanje)</span>
+        </summary>
+        <div className="mt-4 space-y-4">
+          <div id="admin-extra-distribution">
+            <AdminRequestExtraCategoriesPanel
+              requestId={req.id}
+              primaryCategory={req.category}
+              initialExtras={req.extraDistributionCategories}
+              canWrite={canWriteRequests}
+              canDistribute={canDistributeRequestToHandymen({
+                status: req.status,
+                adminStatus: req.adminStatus,
+                deletedAt: req.deletedAt,
+              })}
+              distributionBlockMessage={getDistributionBlockMessageSr({
+                status: req.status,
+                adminStatus: req.adminStatus,
+                deletedAt: req.deletedAt,
+              })}
+            />
+          </div>
+          <MarkAgreedButton requestId={req.id} currentStatus={req.status} canWriteRequests={canWriteRequests} />
+          {!req.userId ? (
+            <AdminGuestAccessPanel
+              requestId={req.id}
+              userId={req.userId}
+              hadGuestToken={!!req.guestAccessTokenHash}
+              canReissue={canWriteRequests}
+            />
+          ) : null}
+          {req.offers.length > 0 ? (
+            <div className="text-sm">
+              <b>Ponude ({req.offers.length}):</b>{" "}
+              {req.offers.map((o) => o.handyman.name).join(", ")}
+            </div>
+          ) : null}
+          {canWriteRequests && req.adminStatus !== "DELETED" && !isPending ? (
+            <RequestDeleteButton requestId={req.id} />
+          ) : null}
+          <p className="text-xs text-slate-400">ID: {req.id}</p>
         </div>
-
-        <MarkAgreedButton requestId={req.id} currentStatus={req.status} canWriteRequests={canWriteRequests} />
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Korisnik (admin vidi sve)</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p>
-                <strong>Ime:</strong> {requesterName}
-              </p>
-              <p>
-                <strong>Telefon:</strong> {req.requesterPhone ?? req.user?.phone ?? "-"}
-              </p>
-              <p>
-                <strong>Email:</strong> {req.requesterEmail ?? req.user?.email ?? "-"}
-              </p>
-              <p>
-                <strong>Grad:</strong> {req.city}
-              </p>
-              <p>
-                <strong>Adresa:</strong> {req.address ?? "-"}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Zahtjev</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p>
-                <strong>Admin status:</strong>{" "}
-                <Badge variant="outline">{ADMIN_STATUS_LABELS[req.adminStatus ?? ""] ?? req.adminStatus ?? "–"}</Badge>
-              </p>
-              <p>
-                <strong>Status:</strong> <Badge>{STATUS_LABELS[req.status] ?? req.status}</Badge>
-              </p>
-              <p>
-                <strong>Datum:</strong> {new Date(req.createdAt).toLocaleString("sr")}
-              </p>
-              <p>
-                <strong>Broj ponuda:</strong> {req.offers.length}
-              </p>
-              <p>
-                <strong>Broj otključanja:</strong> {req.contactUnlocks.length}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {!req.userId && (
-          <AdminGuestAccessPanel
-            requestId={req.id}
-            userId={req.userId}
-            hadGuestToken={!!req.guestAccessTokenHash}
-            canReissue={canWriteRequests}
-          />
-        )}
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Opis</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="whitespace-pre-wrap">{req.description}</p>
-          </CardContent>
-        </Card>
-
-        {canModeratePending && canWriteRequests && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Anti-bypass</CardTitle>
-              <p className="text-sm text-[#64748B]">
-                Ako zahtjev sadrži kontakt u slikama ili opisu (zaobilazi unlock), označite ga.
-              </p>
-            </CardHeader>
-            <CardContent>
-              <MarkAsBypassAttemptButton requestId={req.id} canMark />
-            </CardContent>
-          </Card>
-        )}
-
-        {req.photos.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Slike</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {req.photos.map((url) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer" className="relative block h-24 w-24">
-                    <Image
-                      src={url}
-                      alt=""
-                      width={96}
-                      height={96}
-                      className="rounded object-cover"
-                      unoptimized={isRemoteImage(url)}
-                    />
-                  </a>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Ponude ({req.offers.length})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {req.offers.map((o) => (
-                <li key={o.id}>
-                  <Link href={`/admin/handymen/${o.handymanId}`} className="hover:underline">
-                    {o.handyman.name}
-                  </Link>
-                  <span className="ml-2 text-[#64748B]">{o.status}</span>
-                </li>
-              ))}
-            </ul>
-            {req.offers.length === 0 && <p className="text-[#64748B]">Nema ponuda</p>}
-          </CardContent>
-        </Card>
-
-        {req.adminStatus === "DELETED" && <RestoreRequestButton requestId={req.id} />}
-
-        {canModeratePending && (
-          <RequestDetailActions
-            requestId={req.id}
-            requesterPhone={req.requesterPhone}
-            adminStatus={req.adminStatus}
-            canWriteRequests={canWriteRequests}
-            canTrustSafety={canTrustSafety}
-          />
-        )}
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Ko je otključao kontakt</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2">
-              {req.contactUnlocks.map((u) => (
-                <li key={u.id}>
-                  <Link href={`/admin/handymen/${u.handymanId}`} className="hover:underline">
-                    {u.handyman.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {req.contactUnlocks.length === 0 && <p className="text-[#64748B]">Niko</p>}
-          </CardContent>
-        </Card>
-      </div>
+      </details>
+    </div>
   );
+}
+
+function humanStatus(adminStatus: string | null, status: string, unlocks: number): { label: string; cls: string } {
+  if (adminStatus === "DELETED") return { label: "Odbijen / obrisan", cls: "bg-slate-200 text-slate-700" };
+  if (adminStatus === "SPAM") return { label: "Spam", cls: "bg-red-100 text-red-700" };
+  if (adminStatus === "PENDING_REVIEW" || adminStatus == null) return { label: "Čeka odobrenje", cls: "bg-amber-100 text-amber-800" };
+  if (status === "COMPLETED") return { label: "Posao dogovoren", cls: "bg-emerald-600 text-white" };
+  if (adminStatus === "CLOSED" || status === "CANCELLED") return { label: "Zatvoren", cls: "bg-slate-200 text-slate-700" };
+  if (unlocks > 0) return { label: `Poslat majstorima · ${unlocks} uzelo kontakt`, cls: "bg-emerald-100 text-emerald-800" };
+  return { label: "Poslat majstorima · niko još nije uzeo", cls: "bg-blue-100 text-blue-800" };
 }
