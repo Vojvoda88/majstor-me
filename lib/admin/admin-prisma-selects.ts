@@ -15,6 +15,7 @@ export const ADMIN_REQUEST_LIST_SELECT = {
   description: true,
   createdAt: true,
   status: true,
+  urgency: true,
   user: { select: { name: true } },
   _count: { select: { offers: true, contactUnlocks: true } },
 } as const;

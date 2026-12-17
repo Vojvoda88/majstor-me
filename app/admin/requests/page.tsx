@@ -1,6 +1,4 @@
-import { Suspense } from "react";
 import { requireAdminPermission } from "@/lib/admin/auth";
-import { hasPermission } from "@/lib/admin/permissions";
 import { AdminRouteLoadError } from "@/lib/admin/admin-ssr-fallback";
 import {
   adminPaginationPage,
@@ -8,37 +6,33 @@ import {
   prismaErrorCode,
   resolveAdminSearchParams,
 } from "@/lib/admin/admin-ssr-params";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { RequestFilters } from "./request-filters";
-import { RestoreButtonInline } from "./restore-button-inline";
-import { DeleteButtonInline } from "./delete-button-inline";
 import { ADMIN_REQUEST_LIST_SELECT } from "@/lib/admin/admin-prisma-selects";
 import type { Prisma } from "@prisma/client";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
-import { AdminListPagination } from "@/components/admin/admin-list-pagination";
 
 export const dynamic = "force-dynamic";
 
-const STATUS_LABELS: Record<string, string> = {
-  OPEN: "Otvoren",
-  IN_PROGRESS: "U toku",
-  COMPLETED: "Završen",
-  CANCELLED: "Otkazan",
-};
-
-const ADMIN_STATUS_LABELS: Record<string, string> = {
-  PENDING_REVIEW: "Na čekanju",
-  DISTRIBUTED: "Distribuiran",
-  HAS_OFFERS: "Ima ponude",
-  CONTACT_UNLOCKED: "Kontakt otključan",
-  CLOSED: "Zatvoren",
-  SPAM: "Spam",
-  DELETED: "Obrisan",
-};
-
 const PAGE_SIZE = 25;
+
+const VIEWS = [
+  { key: "sve", label: "Svi" },
+  { key: "ceka", label: "Čekaju odobrenje" },
+  { key: "bez", label: "Niko se nije javio" },
+  { key: "uzeti", label: "Majstor uzeo" },
+  { key: "dogovoreni", label: "Dogovoreni" },
+  { key: "otpad", label: "Spam i odbijeni" },
+] as const;
+type View = (typeof VIEWS)[number]["key"];
+
+function rowStatus(adminStatus: string | null, status: string, unlocks: number): { label: string; cls: string } {
+  if (adminStatus === "DELETED") return { label: "Odbijen", cls: "bg-slate-200 text-slate-700" };
+  if (adminStatus === "SPAM") return { label: "Spam", cls: "bg-red-100 text-red-700" };
+  if (adminStatus === "PENDING_REVIEW" || adminStatus == null) return { label: "Čeka odobrenje", cls: "bg-amber-100 text-amber-800" };
+  if (status === "COMPLETED") return { label: "Dogovoren", cls: "bg-emerald-600 text-white" };
+  if (adminStatus === "CLOSED" || status === "CANCELLED") return { label: "Zatvoren", cls: "bg-slate-200 text-slate-700" };
+  if (unlocks > 0) return { label: `${unlocks} ${unlocks === 1 ? "majstor uzeo" : "majstora uzela"}`, cls: "bg-emerald-100 text-emerald-800" };
+  return { label: "Niko se nije javio", cls: "bg-blue-100 text-blue-800" };
+}
 const SORT_VALUES = ["createdAt_desc", "createdAt_asc"] as const;
 type RequestSort = (typeof SORT_VALUES)[number];
 const REQUEST_STATUS_VALUES = ["OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
@@ -91,8 +85,7 @@ export default async function AdminRequestsPage({
     | Promise<Record<string, string | string[] | undefined>>
     | Record<string, string | string[] | undefined>;
 }) {
-  const { adminRole } = await requireAdminPermission("requests");
-  const canWriteRequests = hasPermission(adminRole, "requests_write");
+  await requireAdminPermission("requests");
 
   let snapshot: AdminRequestsSnapshot = { page: 1, sort: "createdAt_desc" };
 
@@ -105,6 +98,8 @@ export default async function AdminRequestsPage({
     const cityFilter = firstQueryString(raw.city);
     const categoryFilter = firstQueryString(raw.category);
     const searchQ = firstQueryString(raw.search)?.trim();
+    const viewRaw = firstQueryString(raw.view);
+    const view: View = (VIEWS.map((v) => v.key) as string[]).includes(viewRaw ?? "") ? (viewRaw as View) : "sve";
     const sortRaw = firstQueryString(raw.sort);
     const sort: RequestSort =
       sortRaw && (SORT_VALUES as readonly string[]).includes(sortRaw) ? (sortRaw as RequestSort) : "createdAt_desc";
@@ -142,10 +137,24 @@ export default async function AdminRequestsPage({
         { requesterPhone: { contains: searchQ, mode: "insensitive" } },
         { requesterEmail: { contains: searchQ, mode: "insensitive" } },
         { user: { name: { contains: searchQ, mode: "insensitive" } } },
+        { title: { contains: searchQ, mode: "insensitive" } },
       ];
     }
+    const and: Prisma.RequestWhereInput[] = [];
+    if (view === "ceka") and.push({ OR: [{ adminStatus: "PENDING_REVIEW" }, { adminStatus: null }] });
+    if (view === "bez")
+      and.push({
+        adminStatus: { notIn: ["PENDING_REVIEW", "SPAM", "DELETED"] },
+        status: "OPEN",
+        contactUnlocks: { none: {} },
+      });
+    if (view === "uzeti") and.push({ contactUnlocks: { some: {} }, adminStatus: { notIn: ["SPAM", "DELETED"] } });
+    if (view === "dogovoreni") and.push({ status: "COMPLETED" });
+    if (view === "otpad") and.push({ adminStatus: { in: ["SPAM", "DELETED"] } });
+    if (view === "sve" && !adminStatusFilter) and.push({ OR: [{ adminStatus: null }, { adminStatus: { notIn: ["SPAM", "DELETED"] } }] });
+    if (and.length) where.AND = and;
 
-    if (adminStatusFilter !== "DELETED") {
+    if (adminStatusFilter !== "DELETED" && view !== "otpad") {
       where.deletedAt = null;
     }
 
@@ -187,193 +196,96 @@ export default async function AdminRequestsPage({
     });
     const pageLink = (p: number) => `/admin/requests${queryStr ? `?${queryStr}&page=${p}` : `?page=${p}`}`;
 
+    const viewHref = (v: View) => {
+      const q = new URLSearchParams();
+      if (v !== "sve") q.set("view", v);
+      if (searchQ) q.set("search", searchQ);
+      return `/admin/requests${q.toString() ? `?${q}` : ""}`;
+    };
+    const pageHref = (p: number) => {
+      const q = new URLSearchParams();
+      if (view !== "sve") q.set("view", view);
+      if (searchQ) q.set("search", searchQ);
+      if (p > 1) q.set("page", String(p));
+      return `/admin/requests${q.toString() ? `?${q}` : ""}`;
+    };
+
     return (
-      <div className="space-y-5 sm:space-y-6">
-        <AdminPageHeader
-          title="Zahtjevi"
-          description="Svi zahtjevi / leadovi"
-          meta={`Ukupno: ${total}`}
-        />
+      <div className="mx-auto max-w-3xl space-y-4">
+        <div className="flex items-end justify-between gap-3">
+          <h1 className="text-2xl font-extrabold text-slate-900">Zahtjevi</h1>
+          <span className="text-sm text-slate-500">{total} ukupno</span>
+        </div>
 
-        {/** useSearchParams u RequestFilters zahtijeva Suspense — inače RSC digest na mobilnom/admin. */}
-        <Suspense
-          fallback={
-            <div
-              className="h-[120px] animate-pulse rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]"
-              aria-hidden
-            />
-          }
-        >
-          <RequestFilters />
-        </Suspense>
+        <form action="/admin/requests" className="flex gap-2">
+          {view !== "sve" ? <input type="hidden" name="view" value={view} /> : null}
+          <input
+            name="search"
+            defaultValue={searchQ ?? ""}
+            placeholder="Traži: ime, telefon ili naslov"
+            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-sm outline-none focus:border-slate-900"
+          />
+          <button type="submit" className="h-11 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white">
+            Traži
+          </button>
+        </form>
 
-        <div className="flex flex-wrap gap-2">
-          <span className="text-sm text-[#64748B]">Status:</span>
-          <Link href={`/admin/requests${buildRequestsQuery({ adminStatus: adminStatusFilter, city: cityFilter, category: categoryFilter, search: searchQ, sort }) ? `?${buildRequestsQuery({ adminStatus: adminStatusFilter, city: cityFilter, category: categoryFilter, search: searchQ, sort })}` : ""}`}>
-            <Badge variant={!statusFilter ? "default" : "outline"}>Svi</Badge>
-          </Link>
-          {(["OPEN", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const).map((s) => (
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {VIEWS.map((v) => (
             <Link
-              key={s}
-              href={`/admin/requests?${buildRequestsQuery({
-                status: s,
-                adminStatus: adminStatusFilter,
-                city: cityFilter,
-                category: categoryFilter,
-                search: searchQ,
-                sort,
-              })}`}
+              key={v.key}
+              href={viewHref(v.key)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${view === v.key ? "bg-slate-900 text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}
             >
-              <Badge variant={statusFilter === s ? "default" : "outline"}>{STATUS_LABELS[s]}</Badge>
-            </Link>
-          ))}
-          <span className="ml-4 text-sm text-[#64748B]">Admin:</span>
-          <Link
-            href={`/admin/requests${buildRequestsQuery({
-              status: statusFilter,
-              city: cityFilter,
-              category: categoryFilter,
-              search: searchQ,
-              sort,
-            }) ? `?${buildRequestsQuery({
-              status: statusFilter,
-              city: cityFilter,
-              category: categoryFilter,
-              search: searchQ,
-              sort,
-            })}` : ""}`}
-          >
-            <Badge variant={!adminStatusFilter ? "default" : "outline"}>Svi</Badge>
-          </Link>
-          {(["PENDING_REVIEW", "DISTRIBUTED", "HAS_OFFERS", "CONTACT_UNLOCKED", "CLOSED", "SPAM", "DELETED"] as const).map((s) => (
-            <Link
-              key={s}
-              href={`/admin/requests?${buildRequestsQuery({
-                adminStatus: s,
-                status: statusFilter,
-                city: cityFilter,
-                category: categoryFilter,
-                search: searchQ,
-                sort,
-              })}`}
-            >
-              <Badge variant={adminStatusFilter === s ? "default" : "outline"}>{ADMIN_STATUS_LABELS[s]}</Badge>
+              {v.label}
             </Link>
           ))}
         </div>
 
-        <Card className="overflow-hidden rounded-2xl border-slate-200/90 shadow-sm">
-          <CardHeader>
-            <CardTitle>
-              Lista zahtjeva ({total}) · Strana {page}/{totalPages}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3 md:hidden">
-              {requests.map((r) => (
-                <div key={r.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                  <div className="flex items-start justify-between gap-2">
+        <ul className="space-y-2.5">
+          {requests.map((r) => {
+            const st = rowStatus(r.adminStatus, r.status, r._count.contactUnlocks);
+            return (
+              <li key={r.id}>
+                <Link
+                  href={`/admin/requests/${r.id}`}
+                  className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-400 hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        {r.title ?? (r.description ?? "").slice(0, 60)}
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {r.requesterName ?? r.user?.name ?? "Guest"} · {r.city}
+                      <p className="truncate text-base font-bold text-slate-900">{r.title ?? (r.description ?? "").slice(0, 60)}</p>
+                      <p className="mt-0.5 text-sm text-slate-600">
+                        {r.category === "Ne vidim svoju uslugu" ? "Druga usluga" : r.category} · <b className="text-slate-800">{r.city}</b>
                       </p>
                     </div>
-                    <Badge variant="outline" className="shrink-0 text-[11px]">
-                      {ADMIN_STATUS_LABELS[r.adminStatus ?? ""] ?? r.adminStatus ?? "–"}
-                    </Badge>
+                    <span className="shrink-0 text-lg text-slate-400" aria-hidden>›</span>
                   </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                    <Badge
-                      variant={r.status === "COMPLETED" ? "success" : r.status === "CANCELLED" ? "secondary" : "default"}
-                    >
-                      {STATUS_LABELS[r.status] ?? r.status}
-                    </Badge>
-                    <span>{new Date(r.createdAt).toLocaleDateString("sr")}</span>
-                    <span>Ponude: {r._count.offers}</span>
-                    <span>Otključ.: {r._count.contactUnlocks}</span>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                    <span className={`rounded-full px-2.5 py-1 font-bold ${st.cls}`}>{st.label}</span>
+                    {r.urgency === "HITNO_DANAS" ? <span className="rounded-full bg-red-100 px-2.5 py-1 font-bold text-red-700">HITNO</span> : null}
+                    <span className="text-slate-500">
+                      {r.requesterName ?? r.user?.name ?? "Gost"} ·{" "}
+                      {new Date(r.createdAt).toLocaleString("sr", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                    </span>
                   </div>
-                  <div className="mt-3 flex items-center gap-3">
-                    <Link href={`/admin/requests/${r.id}`} className="text-sm font-medium text-[#2563EB] hover:underline">
-                      Detalji
-                    </Link>
-                    {r.adminStatus === "DELETED"
-                      ? <RestoreButtonInline requestId={r.id} />
-                      : canWriteRequests && <DeleteButtonInline requestId={r.id} />}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50/80">
-                  <tr className="border-b text-left">
-                    <th className="pb-3 pr-4">ID</th>
-                    <th className="pb-3 pr-4">Admin</th>
-                    <th className="pb-3 pr-4">Korisnik</th>
-                    <th className="pb-3 pr-4">Grad</th>
-                    <th className="pb-3 pr-4">Kategorija</th>
-                    <th className="pb-3 pr-4">Naslov</th>
-                    <th className="pb-3 pr-4">Datum</th>
-                    <th className="pb-3 pr-4">Status</th>
-                    <th className="pb-3 pr-4">Ponude</th>
-                    <th className="pb-3 pr-4">Otključanja</th>
-                    <th className="pb-3"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {requests.map((r) => (
-                    <tr key={r.id} className="border-b last:border-0 hover:bg-slate-50/70">
-                      <td className="py-3 pr-4 font-mono text-xs">{r.id.slice(0, 8)}</td>
-                      <td className="py-3 pr-4">
-                        <Badge variant="outline" className="text-xs">
-                          {ADMIN_STATUS_LABELS[r.adminStatus ?? ""] ?? r.adminStatus ?? "–"}
-                        </Badge>
-                      </td>
-                      <td className="py-3 pr-4">{r.requesterName ?? r.user?.name ?? "Guest"}</td>
-                      <td className="py-3 pr-4">{r.city}</td>
-                      <td className="py-3 pr-4">{r.category}</td>
-                      <td className="max-w-[150px] truncate py-3 pr-4">
-                        {r.title ?? (r.description ?? "").slice(0, 30)}
-                      </td>
-                      <td className="py-3 pr-4 text-[#64748B]">{new Date(r.createdAt).toLocaleDateString("sr")}</td>
-                      <td className="py-3 pr-4">
-                        <Badge
-                          variant={
-                            r.status === "COMPLETED" ? "success" : r.status === "CANCELLED" ? "secondary" : "default"
-                          }
-                        >
-                          {STATUS_LABELS[r.status] ?? r.status}
-                        </Badge>
-                      </td>
-                      <td className="py-3 pr-4">{r._count.offers}</td>
-                      <td className="py-3 pr-4">{r._count.contactUnlocks}</td>
-                      <td className="py-3">
-                        <div className="flex items-center gap-2">
-                          <Link href={`/admin/requests/${r.id}`} className="text-[#2563EB] hover:underline">
-                            Detalji
-                          </Link>
-                          {r.adminStatus === "DELETED"
-                            ? <RestoreButtonInline requestId={r.id} />
-                            : canWriteRequests && <DeleteButtonInline requestId={r.id} />}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {requests.length === 0 && <p className="py-8 text-center text-[#64748B]">Nema zahtjeva</p>}
-            <AdminListPagination
-              page={page}
-              totalPages={totalPages}
-              prevHref={page > 1 ? pageLink(page - 1) : undefined}
-              nextHref={page < totalPages ? pageLink(page + 1) : undefined}
-            />
-          </CardContent>
-        </Card>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {requests.length === 0 ? <p className="py-10 text-center text-slate-500">Nema zahtjeva ovdje.</p> : null}
+
+        {totalPages > 1 ? (
+          <div className="flex items-center justify-between pt-1">
+            {page > 1 ? (
+              <Link href={pageHref(page - 1)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700">← Novije</Link>
+            ) : <span />}
+            <span className="text-sm text-slate-500">Strana {page} od {totalPages}</span>
+            {page < totalPages ? (
+              <Link href={pageHref(page + 1)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700">Starije →</Link>
+            ) : <span />}
+          </div>
+        ) : null}
       </div>
     );
   } catch (err) {
