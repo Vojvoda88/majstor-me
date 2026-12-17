@@ -6,10 +6,36 @@ import { requestDetailInclude } from "@/lib/requests/request-detail-include";
 import { SiteHeader } from "@/components/layout/site-header";
 import { RequestDetailView } from "@/components/request/request-detail-view";
 import { isApprovedForHandymen } from "@/lib/request-approval-gates";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
+/** Pregled linka u Viberu/WhatsAppu: naslov posla + slika, a klik vodi baš na ovaj zahtjev (ne na početnu). */
+export async function generateMetadata({ params }: { params: Promise<{ id: string; locale?: string }> }): Promise<Metadata> {
+  const { id, locale } = await params;
+  const base = getSiteUrl().replace(/\/$/, "");
+  const url = `${base}/${locale ?? "sr"}/request/${id}`;
+  let title = "Novi posao na BrziMajstor.ME";
+  let description = "Majstore, posao te čeka — pogledaj i javi se kupcu.";
+  try {
+    const { prisma } = await import("@/lib/db");
+    const r = await prisma.request.findUnique({ where: { id }, select: { category: true, city: true, title: true } });
+    if (r) {
+      const cat = r.category === "Ne vidim svoju uslugu" ? "Posao" : r.category;
+      title = `Novi posao: ${cat}, ${r.city}`;
+      description = r.title ? `„${r.title.slice(0, 90)}“ — majstore, javi se kupcu.` : description;
+    }
+  } catch {
+    /* pregled linka nije bitan za rad stranice */
+  }
+  const image = `${base}/images/og/novi-posao.jpg`;
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: "BrziMajstor.ME", type: "website", images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
 
 export const dynamic = "force-dynamic";
 
