@@ -116,7 +116,7 @@ export const CATEGORY_CONFIG_FULL: CategoryConfig[] = [
   },
   {
     slug: "klima-servis",
-    displayName: "Klima servis",
+    displayName: "Servis i montaža klima",
     internalCategory: "Klima servis",
     icon: "Thermometer",
     publicListing: true,

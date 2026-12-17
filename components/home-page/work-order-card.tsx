@@ -85,14 +85,14 @@ const SERVICE_LABEL: Record<string, string> = {
   "Fasade / izolacija": "Fasade",
   "Dvorište / bašta": "Bašta",
   "Sitni kućni poslovi": "Sitni poslovi",
-  "Klima servis": "Klima",
+  "Klima servis": "Servis i montaža klima",
 };
 const label = (s: string) => SERVICE_LABEL[s] ?? s;
 /** Kratko: šta taj majstor radi. */
 const SERVICE_SUB: Record<string, string> = {
   Vodoinstalater: "cijevi, slavine, bojler",
   Električar: "struja, svjetla",
-  "Klima servis": "ugradnja, servis",
+  "Klima servis": "servis, montaža",
   Moler: "krečenje",
   Keramičar: "pločice",
   Čišćenje: "stanovi, lokali",
@@ -146,6 +146,25 @@ const HINT: Record<string, string> = {
   Moler: "npr. krečenje stana 60 m², 3 sobe",
   Keramičar: "npr. pločice u kupatilu oko 8 m²",
   Čišćenje: "npr. generalno čišćenje stana 70 m² poslije renoviranja",
+};
+
+/** Najčešći poslovi po usluzi — kupac dodirne umjesto da kuca. */
+const QUICK: Record<string, string[]> = {
+  Vodoinstalater: ["Curi voda", "Začepljen odvod", "Bojler", "Slavina / sifon", "WC šolja / vodokotlić", "Nova instalacija"],
+  Električar: ["Nestala struja", "Utičnica / prekidač", "Rasvjeta / lusteri", "Osigurači / tabla", "Nova instalacija"],
+  "Klima servis": ["Servis i čišćenje klime", "Montaža nove klime", "Punjenje freona", "Klima ne hladi / ne grije", "Demontaža klime"],
+  Moler: ["Krečenje sobe", "Krečenje stana", "Gletovanje", "Krečenje lokala", "Fasadna boja"],
+  Keramičar: ["Pločice u kupatilu", "Pločice u kuhinji", "Podne pločice", "Popravka / fugovanje"],
+  Čišćenje: ["Čišćenje stana", "Generalno čišćenje", "Poslije renoviranja", "Čišćenje lokala", "Pranje prozora"],
+  Stolar: ["Kuhinja po mjeri", "Plakar / ormar", "Popravka namještaja", "Montaža namještaja", "Vrata"],
+  "PVC stolarija": ["Novi prozori", "Nova vrata", "Popravka / štelovanje", "Roletne / komarnici"],
+  Bravar: ["Ograda / kapija", "Promjena brave", "Gelenderi", "Metalna konstrukcija", "Zavarivanje"],
+  Gipsar: ["Spušteni plafon", "Pregradni zid", "Popravka gipsa", "Rasvjeta u plafonu"],
+  "Fasade / izolacija": ["Fasada kuće", "Izolacija zida", "Hidroizolacija krova / terase", "Popravka fasade"],
+  "Grubi građevinski radovi": ["Zidanje", "Betoniranje", "Rušenje / štemovanje", "Temelji / ploča"],
+  Selidbe: ["Selidba stana", "Prevoz namještaja", "Odvoz šuta / stvari", "Nošenje na sprat"],
+  "Dvorište / bašta": ["Košenje trave", "Orezivanje / sječa", "Uređenje dvorišta", "Čišćenje placa"],
+  "Sitni kućni poslovi": ["Montaža namještaja", "Kačenje (TV, police, slike)", "Sitne popravke", "Zamjena sijalica / sitnice"],
 };
 
 const STEPS = ["Usluga", "Grad", "Posao", "Kontakt"];
@@ -291,11 +310,21 @@ export function WorkOrderCard({ counts = {} }: { counts?: Record<string, number>
     go(1);
   }
 
+  function toggleQuick(q: string) {
+    setError(null);
+    setDesc((d) => {
+      const parts = d.split(",").map((x) => x.trim()).filter(Boolean);
+      const has = parts.some((x) => x.toLowerCase() === q.toLowerCase());
+      const next = has ? parts.filter((x) => x.toLowerCase() !== q.toLowerCase()) : [...parts, q];
+      return next.join(", ");
+    });
+  }
+
   async function submit() {
     setError(null);
-    if (desc.trim().length < 10) {
+    if (desc.trim().length < 3) {
       setStep(2);
-      setError("Opišite posao u bar jednoj rečenici (najmanje 10 slova).");
+      setError("Izaberite posao gore ili ga ukratko opišite.");
       return;
     }
     if (name.trim().length < 2) return setError("Upišite ime.");
@@ -309,7 +338,7 @@ export function WorkOrderCard({ counts = {} }: { counts?: Record<string, number>
         requesterName: name.trim(),
         category: service,
         title,
-        description: desc.trim(),
+        description: desc.trim().length >= 10 ? desc.trim() : `${desc.trim()} — ${label(service)}`,
         city,
         requesterPhone: phone.trim(),
         requesterEmail: email.trim(),
@@ -388,7 +417,7 @@ export function WorkOrderCard({ counts = {} }: { counts?: Record<string, number>
           {active ? <Check className="h-4 w-4" strokeWidth={3} /> : <Icon className="h-4 w-4" strokeWidth={2.3} />}
         </span>
         <span className="relative block px-2.5 pb-2.5">
-          <span className="block truncate text-[15px] font-extrabold leading-tight text-white">{label(s)}</span>
+          <span className="block line-clamp-2 text-[15px] font-extrabold leading-tight text-white">{label(s)}</span>
           <span className="mt-0.5 block truncate text-[12px] font-semibold text-amber-300/90">
             {s === REQUEST_CATEGORY_FALLBACK ? "opišite sami" : n > 0 ? majstoraLabel(n) : SERVICE_SUB[s] ?? ""}
           </span>
@@ -544,18 +573,33 @@ export function WorkOrderCard({ counts = {} }: { counts?: Record<string, number>
               {step === 2 ? (
                 <>
                   <p className={heading}>Šta treba uraditi?</p>
-                  <div className="relative mt-4">
+                  {QUICK[service]?.length ? (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {QUICK[service].map((q) => {
+                        const on = desc.split(",").some((x) => x.trim().toLowerCase() === q.toLowerCase());
+                        return (
+                          <button
+                            key={q}
+                            type="button"
+                            onClick={() => toggleQuick(q)}
+                            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-[14px] font-semibold transition ${on ? "border-amber-400 bg-amber-400 text-brand-navy" : "border-white/15 bg-white/5 text-white hover:border-amber-400/60"}`}
+                          >
+                            {on ? <Check className="h-4 w-4" strokeWidth={3} /> : null}
+                            {q}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                  <div className="relative mt-3">
                     <textarea
                       value={desc}
                       onChange={(e) => setDesc(e.target.value)}
                       rows={3}
                       maxLength={2000}
-                      placeholder={HINT[service] ?? "Opišite ukratko — šta, koliko, gdje"}
+                      placeholder={QUICK[service]?.length ? "Dodajte detalje ako želite (nije obavezno)" : HINT[service] ?? "Opišite ukratko — šta, koliko, gdje"}
                       className={`${field} h-auto resize-none px-4 py-3 leading-snug`}
                     />
-                    <span className={`absolute bottom-3 right-3 text-[12px] font-semibold ${desc.trim().length >= 10 ? "text-emerald-400" : "text-slate-500"}`}>
-                      {desc.trim().length >= 10 ? <Check className="h-4 w-4" strokeWidth={3} /> : `${desc.trim().length}/10`}
-                    </span>
                   </div>
 
                   <input
@@ -639,8 +683,8 @@ export function WorkOrderCard({ counts = {} }: { counts?: Record<string, number>
                   <button
                     type="button"
                     onClick={() => {
-                      if (desc.trim().length < 10) {
-                        setError("Opišite posao u bar jednoj rečenici (najmanje 10 slova).");
+                      if (desc.trim().length < 3) {
+                        setError("Izaberite posao gore ili ga ukratko opišite.");
                         return;
                       }
                       go(3);
