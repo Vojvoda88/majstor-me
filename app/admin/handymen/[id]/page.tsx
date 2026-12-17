@@ -241,7 +241,11 @@ export default async function AdminHandymanDetailPage({ params }: { params: Prom
       </section>
 
       {/* 2. Odluka — odmah na vrhu */}
-      {isPending && canModerateProfile ? <HandymanDecisionBar handymanId={id} /> : null}
+      {isBanned && canModerateProfile ? (
+        <HandymanDecisionBar handymanId={id} undo />
+      ) : isPending && canModerateProfile ? (
+        <HandymanDecisionBar handymanId={id} />
+      ) : null}
 
       {/* 3. Profil: opis i slike (možeš izmijeniti ili skloniti sliku) */}
       {canModerateProfile ? (

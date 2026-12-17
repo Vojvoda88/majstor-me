@@ -15,7 +15,7 @@ async function call(path: string, body?: object) {
 }
 
 /** Novi majstor: samo Odobri ili Odbij, na vrhu stranice. */
-export function HandymanDecisionBar({ handymanId }: { handymanId: string }) {
+export function HandymanDecisionBar({ handymanId, undo = false }: { handymanId: string; undo?: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
 
@@ -35,7 +35,7 @@ export function HandymanDecisionBar({ handymanId }: { handymanId: string }) {
 
   return (
     <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3 shadow-md sm:p-4">
-      <p className="text-sm font-bold text-amber-900">Novi majstor čeka tvoju odluku</p>
+      <p className="text-sm font-bold text-amber-900">{undo ? "Majstor je odbijen / zabranjen. Pogriješio si? Možeš poništiti." : "Novi majstor čeka tvoju odluku"}</p>
       <div className="mt-2.5 grid grid-cols-[1fr_auto] gap-2">
         <button
           type="button"
@@ -44,8 +44,9 @@ export function HandymanDecisionBar({ handymanId }: { handymanId: string }) {
           className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-base font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
         >
           {loading === "approve" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5" strokeWidth={3} />}
-          Odobri majstora
+          {undo ? "Poništi i odobri majstora" : "Odobri majstora"}
         </button>
+        {undo ? null : (
         <button
           type="button"
           onClick={() => run("reject")}
@@ -55,6 +56,7 @@ export function HandymanDecisionBar({ handymanId }: { handymanId: string }) {
           {loading === "reject" ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" strokeWidth={3} />}
           Odbij
         </button>
+        )}
       </div>
       <p className="mt-2 text-xs text-amber-900/80">Kad odobriš, majstor odmah počinje da dobija poslove za svoje usluge.</p>
     </div>
