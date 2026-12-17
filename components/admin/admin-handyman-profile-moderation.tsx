@@ -107,12 +107,11 @@ export function AdminHandymanProfileModeration({
   };
 
   return (
-    <Card className="border-slate-200">
+    <Card className="rounded-2xl border-slate-200 shadow-sm">
       <CardHeader>
-        <CardTitle className="text-base">Moderacija profila (opis i slike)</CardTitle>
+        <CardTitle className="text-base">Opis i slike majstora</CardTitle>
         <p className="text-sm text-[#64748B]">
-          Izmijenite opis ili uklonite fotografije koje krše pravila. Majstor dobija obavještenje u aplikaciji s pristojnim
-          objašnjenjem; opciono i email.
+          Skloni broj telefona iz opisa ili obriši sliku koja ne valja. Majstor dobija kratko obavještenje.
         </p>
       </CardHeader>
       <CardContent>

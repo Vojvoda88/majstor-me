@@ -171,7 +171,7 @@ export default async function AdminHandymanDetailPage({ params }: { params: Prom
       ? { label: "Zabranjen", cls: "bg-red-100 text-red-700" }
       : isSuspended
         ? { label: "Pauziran", cls: "bg-slate-200 text-slate-700" }
-        : { label: "Aktivan — dobija poslove", cls: "bg-emerald-100 text-emerald-800" };
+        : null;
   const phone = user.phone ?? null;
   const viber = hp.viberPhone ?? phone;
   const wa = hp.whatsappPhone ?? phone;
@@ -202,13 +202,11 @@ export default async function AdminHandymanDetailPage({ params }: { params: Prom
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${status.cls}`}>{status.label}</span>
+              {status ? <span className={`rounded-full px-3 py-1 text-xs font-bold ${status.cls}`}>{status.label}</span> : null}
               {isVerified ? <span className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">Provjeren</span> : null}
             </div>
             <h1 className="mt-1.5 text-xl font-extrabold text-slate-900 sm:text-2xl">{user.name}</h1>
-            <p className="text-sm text-slate-600">
-              {hp.cities.length ? hp.cities.join(", ") : user.city ?? "bez grada"}
-            </p>
+            <p className="text-sm text-slate-600">{user.city ?? hp.cities[0] ?? "bez grada"}</p>
           </div>
         </div>
 
@@ -222,27 +220,24 @@ export default async function AdminHandymanDetailPage({ params }: { params: Prom
           <p className="mt-3 text-sm font-semibold text-red-600">Nije izabrao nijednu uslugu.</p>
         )}
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {phone ? <a href={`tel:${phone}`} className={`${pill} bg-slate-900 text-white`}>Pozovi {phone}</a> : null}
-          {viber ? <a href={`viber://chat?number=%2B${digits(viber)}`} className={`${pill} bg-[#7360f2] text-white`}>Viber</a> : null}
-          {wa ? <a href={`https://wa.me/${digits(wa)}`} target="_blank" rel="noreferrer" className={`${pill} bg-[#25D366] text-white`}>WhatsApp</a> : null}
-        </div>
-        <p className="mt-2 text-xs text-slate-500">{user.email}</p>
+        <details className="group relative mt-4">
+          <summary className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white hover:bg-slate-800">
+            Kontakt <span className="text-xs transition group-open:rotate-180">▾</span>
+          </summary>
+          <div className="mt-2 grid gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-lg sm:max-w-xs">
+            {phone ? <a href={`tel:${phone}`} className={`${pill} justify-between bg-slate-100 text-slate-900`}>Pozovi <span className="font-semibold text-slate-500">{phone}</span></a> : null}
+            {viber ? <a href={`viber://chat?number=%2B${digits(viber)}`} className={`${pill} bg-[#7360f2] text-white`}>Viber</a> : null}
+            {wa ? <a href={`https://wa.me/${digits(wa)}`} target="_blank" rel="noreferrer" className={`${pill} bg-[#25D366] text-white`}>WhatsApp</a> : null}
+            {user.email ? <a href={`mailto:${user.email}`} className={`${pill} bg-slate-100 text-slate-900`}>Email</a> : null}
+          </div>
+        </details>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-slate-50 p-2.5">
-            <p className="text-lg font-extrabold text-slate-900">{user._count.contactUnlocks}</p>
-            <p className="text-[11px] font-semibold text-slate-500">uzeo kontakt</p>
-          </div>
-          <div className="rounded-xl bg-slate-50 p-2.5">
-            <p className="text-lg font-extrabold text-slate-900">{hp.completedJobsCount}</p>
-            <p className="text-[11px] font-semibold text-slate-500">završenih poslova</p>
-          </div>
-          <div className="rounded-xl bg-slate-50 p-2.5">
-            <p className="text-lg font-extrabold text-slate-900">{hp.reviewCount ? ratingDisplay : "—"}</p>
-            <p className="text-[11px] font-semibold text-slate-500">{hp.reviewCount} ocjena</p>
-          </div>
-        </div>
+        <p className="mt-3 text-sm text-slate-600">
+          {user._count.contactUnlocks > 0
+            ? <>Uzeo kontakt kupca za <b className="text-slate-900">{user._count.contactUnlocks}</b> {user._count.contactUnlocks === 1 ? "posao" : "poslova"}</>
+            : <>Još nije uzeo nijedan posao</>}
+          {hp.reviewCount > 0 ? <> · ocjena <b className="text-slate-900">{ratingDisplay}</b></> : null}
+        </p>
       </section>
 
       {/* 2. Odluka — odmah na vrhu */}
@@ -263,13 +258,17 @@ export default async function AdminHandymanDetailPage({ params }: { params: Prom
       {/* 4. Ostalo */}
       <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <summary className="cursor-pointer list-none text-sm font-bold text-slate-700">
-          Ostale opcije <span className="font-normal text-slate-500">(poruka na sajtu, pauza, zabrana, brisanje)</span>
+          Ostale opcije <span className="font-normal text-slate-500">(gradovi, poruka na sajtu, pauza, zabrana, brisanje)</span>
         </summary>
         <div className="mt-4 space-y-5">
           {!isPending && canModerateProfile ? (
             <HandymanMoreActions handymanId={id} verified={isVerified} suspended={isSuspended} banned={isBanned} />
           ) : null}
-          <div>
+          <div className="text-sm">
+            <p className="font-bold text-slate-800">Gradovi u kojima radi</p>
+            <p className="mt-1 text-slate-600">{hp.cities.length ? hp.cities.join(", ") : "—"}</p>
+          </div>
+          <div id="poruka-na-sajtu">
             <p className="mb-2 text-sm font-bold text-slate-800">Poruka majstoru na sajtu</p>
             <AdminSendHandymanMessage handymanId={id} />
           </div>
