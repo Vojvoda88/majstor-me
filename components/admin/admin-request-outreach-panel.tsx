@@ -100,7 +100,7 @@ export function AdminRequestOutreachPanel(props: Props) {
         <div>
           <h2 className="text-lg font-bold text-slate-900">Pošalji majstorima sa svog broja</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Redom odozgo: prvo majstori iz grada zahtjeva koji nemaju push obavještenja. Dodirni Viber ili WhatsApp — otvoriće se chat sa već napisanom porukom. Push i email idu automatski.
+            Redom odozgo: prvo majstori koji žive u ovom gradu i nemaju push, pa ostali iz grada, pa oni koji ovdje samo rade. Viber: poruka se kopira, samo je zalijepi. WhatsApp: poruka je već upisana.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -179,7 +179,7 @@ export function AdminRequestOutreachPanel(props: Props) {
                     )}
                   </p>
                   <p className="truncate text-xs text-slate-500">
-                    {h.cities.length ? (h.cities.length > 1 ? `${h.cities[0]} +${h.cities.length - 1}` : h.cities[0]) : "grad nije unesen"} · {h.phone ?? "bez broja"}
+                    <b className="text-slate-700">{h.homeCity ?? h.cities[0] ?? "grad nije unesen"}</b>{h.livesInCity ? " (iz ovog grada)" : ""} · {h.phone ?? "bez broja"}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">

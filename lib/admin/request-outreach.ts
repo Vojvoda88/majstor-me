@@ -11,6 +11,9 @@ export type OutreachHandyman = {
   whatsappPhone: string | null;
   cities: string[];
   categories: string[];
+  /** Grad u kojem majstor živi (iz profila). */
+  homeCity: string | null;
+  livesInCity: boolean;
   /** Radi u gradu zahtjeva (po profilu). */
   cityMatch: boolean;
   hasPush: boolean;
@@ -45,6 +48,7 @@ export async function getOutreachHandymen(
       id: true,
       name: true,
       phone: true,
+      city: true,
       handymanProfile: {
         select: {
           cities: true,
@@ -82,7 +86,9 @@ export async function getOutreachHandymen(
       whatsappPhone: u.handymanProfile?.whatsappPhone ?? null,
       cities,
       categories: (u.handymanProfile?.workerCategories ?? []).map((w) => w.category.name),
-      cityMatch: cities.some((c) => c.trim().toLowerCase() === city),
+      homeCity: u.city ?? null,
+      livesInCity: (u.city ?? "").trim().toLowerCase() === city,
+      cityMatch: (u.city ?? "").trim().toLowerCase() === city || cities.some((c) => c.trim().toLowerCase() === city),
       hasPush: push.has(u.id),
       notified: notified.has(u.id),
       unlocked: unlocked.has(u.id),
@@ -93,6 +99,7 @@ export async function getOutreachHandymen(
   // Oni koji su već uzeli kontakt idu na kraj grupe — njima ne treba poruka.
   return list.sort(
     (a, b) =>
+      Number(b.livesInCity) - Number(a.livesInCity) ||
       Number(b.cityMatch) - Number(a.cityMatch) ||
       Number(a.unlocked) - Number(b.unlocked) ||
       Number(a.hasPush) - Number(b.hasPush) ||
