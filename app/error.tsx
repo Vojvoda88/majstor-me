@@ -16,6 +16,21 @@ export default function Error({
     if (process.env.NODE_ENV === "development") {
       console.error(error);
     }
+    // Nova verzija sajta je objavljena dok je stranica bila otvorena → stari dijelovi (chunk) više ne postoje.
+    // Umjesto greške, jednom osvježi stranicu.
+    const msg = `${error?.name ?? ""} ${error?.message ?? ""}`;
+    if (/ChunkLoadError|Loading chunk|fetching the script|Failed to fetch dynamically imported module/i.test(msg)) {
+      try {
+        const key = "bm:chunk-reload";
+        const last = Number(sessionStorage.getItem(key) ?? 0);
+        if (Date.now() - last > 30_000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        window.location.reload();
+      }
+    }
   }, [error]);
 
   return (
