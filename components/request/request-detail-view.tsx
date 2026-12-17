@@ -516,10 +516,29 @@ export async function RequestDetailView({
       )}
 
       {!session && !isOwner && (
-        <div className="mt-6 text-center">
-          <Link href={`/login?callbackUrl=/request/${id}`}>
-            <Button>{t(locale, "requestDetail.loginToViewOffers", "Prijavite se da vidite ponude")}</Button>
-          </Link>
+        <div className="mt-6 overflow-hidden rounded-3xl border border-amber-300 bg-brand-navy shadow-lg">
+          <div className="h-2 bg-[repeating-linear-gradient(135deg,#f5b800_0_14px,#0b1a33_14px_28px)]" aria-hidden />
+          <div className="p-5 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-amber-400">Vi ste majstor?</p>
+            <h3 className="mt-1 text-xl font-extrabold leading-snug text-white">Prijavite se i uzmite broj kupca — besplatno</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-300">
+              Kontakt dobijaju majstori koji se prvi jave. Poslije prijave vraćate se baš na ovaj posao.
+            </p>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <Link
+                href={`/login?callbackUrl=${encodeURIComponent(`/request/${id}`)}`}
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-amber-400 px-5 text-base font-extrabold text-brand-navy hover:bg-amber-300"
+              >
+                Prijavi se
+              </Link>
+              <Link
+                href="/register?type=majstor"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/25 px-5 text-base font-bold text-white hover:bg-white/10"
+              >
+                Nemam nalog — registracija
+              </Link>
+            </div>
+          </div>
         </div>
       )}
     </>
