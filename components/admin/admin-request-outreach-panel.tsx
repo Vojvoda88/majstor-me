@@ -29,7 +29,7 @@ function buildMessage(p: Props, name: string, freeSlots: number): string {
     `na BrziMajstor.ME je stigao novi zahtjev za Vašu uslugu (${p.category}, ${p.city})${what}.`,
     `Slobodnih mjesta: ${freeSlots} od ${p.maxUnlocks} — kontakt dobijaju majstori koji se prvi jave.`,
     "",
-    "Kontakt kupca preuzmite besplatno — kliknite na link:",
+    "Pogledajte posao i javite se kupcu (besplatno):",
     `${p.siteUrl.replace(/\/$/, "")}/request/${p.requestId}`,
     "",
     "Srdačan pozdrav,",
