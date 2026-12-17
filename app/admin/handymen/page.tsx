@@ -6,16 +6,12 @@ import {
   prismaErrorCode,
   resolveAdminSearchParams,
 } from "@/lib/admin/admin-ssr-params";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { prismaWhereAdminHandymanUserBase } from "@/lib/admin/admin-handyman-filters";
 import { ADMIN_HANDYMAN_LIST_SELECT } from "@/lib/admin/admin-prisma-selects";
 import type { Prisma } from "@prisma/client";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
-import { AdminListPagination } from "@/components/admin/admin-list-pagination";
 import { CITIES } from "@/lib/constants";
-import { viberHref, whatsappHref } from "@/lib/contact-links";
+import { ACTIVE_INTERNAL_CATEGORY_NAMES } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -126,204 +122,124 @@ export default async function AdminHandymenPage({
     const queryStr = baseQuery.toString();
     const pageLink = (p: number) => `/admin/handymen${queryStr ? `?${queryStr}&page=${p}` : `?page=${p}`}`;
 
-    return (
-      <div className="space-y-5 sm:space-y-6">
-        <AdminPageHeader
-          title="Majstori"
-          description="Upravljanje majstorima platforme"
-          meta={`Ukupno: ${total}`}
-        />
+    const tabHref = (st?: string) => {
+      const q = new URLSearchParams();
+      if (st) q.set("status", st);
+      if (cityFilter) q.set("city", cityFilter);
+      if (searchQ) q.set("search", searchQ);
+      if (categoryFilter) q.set("category", categoryFilter);
+      return `/admin/handymen${q.toString() ? `?${q}` : ""}`;
+    };
+    const tabs: { st?: string; label: string }[] = [
+      { label: "Svi" },
+      { st: "PENDING_REVIEW", label: "Čekaju odobrenje" },
+      { st: "ACTIVE", label: "Aktivni" },
+      { st: "SUSPENDED", label: "Pauzirani" },
+      { st: "BANNED", label: "Zabranjeni" },
+    ];
+    const activeCats = new Set<string>(ACTIVE_INTERNAL_CATEGORY_NAMES as readonly string[]);
+    const catOptions = categoryOptions.map((c) => c.name).filter((n) => activeCats.has(n));
 
-        <form method="get" action="/admin/handymen" className="grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:grid-cols-[1fr_auto_auto_auto]">
-          {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <div className="flex items-end justify-between gap-3">
+          <h1 className="text-2xl font-extrabold text-slate-900">Majstori</h1>
+          <span className="text-sm text-slate-500">{total} ukupno</span>
+        </div>
+
+        <form method="get" action="/admin/handymen" className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+          {statusFilter ? <input type="hidden" name="status" value={statusFilter} /> : null}
           <input
             type="search"
             name="search"
             defaultValue={searchQ ?? ""}
-            placeholder="Traži: ime, telefon, email"
-            className="h-11 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-400"
+            placeholder="Traži: ime ili telefon"
+            className="col-span-2 h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-4 text-sm outline-none focus:border-slate-900 sm:col-span-1"
           />
-          <select name="city" defaultValue={cityFilter ?? ""} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+          <select name="city" defaultValue={cityFilter ?? ""} className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
             <option value="">Svi gradovi</option>
             {CITIES.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>
-          <select name="category" defaultValue={categoryFilter ?? ""} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+          <select name="category" defaultValue={categoryFilter ?? ""} className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm">
             <option value="">Sve usluge</option>
-            {categoryOptions.map((c) => (
-              <option key={c.name} value={c.name}>{c.name}</option>
+            {catOptions.map((n) => (
+              <option key={n} value={n}>{n}</option>
             ))}
           </select>
-          <div className="flex gap-2">
-            <button type="submit" className="h-11 flex-1 rounded-xl bg-[#2563EB] px-4 text-sm font-bold text-white">Traži</button>
-            {(searchQ || cityFilter || categoryFilter) && (
-              <Link href="/admin/handymen" className="inline-flex h-11 items-center rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700">Očisti</Link>
-            )}
-          </div>
+          <button type="submit" className="col-span-2 h-11 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white sm:col-span-1">Traži</button>
         </form>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-[#64748B]">Status:</span>
-          <Link
-            href={`/admin/handymen${cityFilter ? `?city=${cityFilter}` : ""}${searchQ ? `${cityFilter ? "&" : "?"}search=${encodeURIComponent(searchQ)}` : ""}`}
-          >
-            <Badge variant={!statusFilter ? "default" : "outline"}>Svi</Badge>
+        {searchQ || cityFilter || categoryFilter ? (
+          <Link href={statusFilter ? `/admin/handymen?status=${statusFilter}` : "/admin/handymen"} className="inline-block text-sm font-semibold text-slate-600 underline">
+            Očisti pretragu
           </Link>
-          {(["PENDING_REVIEW", "ACTIVE", "SUSPENDED", "BANNED"] as const).map((s) => (
+        ) : null}
+
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {tabs.map((t) => (
             <Link
-              key={s}
-              href={`/admin/handymen?status=${s}${cityFilter ? `&city=${cityFilter}` : ""}${searchQ ? `&search=${encodeURIComponent(searchQ)}` : ""}`}
+              key={t.label}
+              href={tabHref(t.st)}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${(statusFilter ?? undefined) === t.st ? "bg-slate-900 text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}
             >
-              <Badge variant={statusFilter === s ? "default" : "outline"}>
-                {s === "PENDING_REVIEW"
-                  ? "Na čekanju"
-                  : s === "ACTIVE"
-                    ? "Aktivan"
-                    : s === "SUSPENDED"
-                      ? "Suspendovan"
-                      : "Banovan"}
-              </Badge>
+              {t.label}
             </Link>
           ))}
         </div>
 
-        <Card className="overflow-hidden rounded-2xl border-slate-200/90 shadow-sm">
-          <CardHeader>
-            <CardTitle>Lista majstora ({total})</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3 md:hidden">
-              {withProfile.map((h) => {
-                const hp = h.handymanProfile!;
-                const isSuspended = !!h.suspendedAt;
-                const isBanned = !!h.bannedAt;
-                return (
-                  <div key={h.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900">{h.name}</p>
-                        <p className="truncate text-xs text-slate-500">{h.email}</p>
-                        <p className="mt-0.5 text-xs text-slate-500">{h.phone ?? "-"} · {h.city ?? hp.cities[0] ?? "-"}</p>
-                      </div>
-                      {hp.workerStatus === "BANNED" || isBanned ? (
-                        <Badge variant="destructive">Banovan</Badge>
-                      ) : hp.workerStatus === "SUSPENDED" || isSuspended ? (
-                        <Badge variant="secondary">Suspendovan</Badge>
-                      ) : hp.workerStatus === "PENDING_REVIEW" ? (
-                        <Badge variant="outline">Na čekanju</Badge>
-                      ) : (
-                        <Badge variant="success">Aktivan</Badge>
-                      )}
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-                      <span>Verif: {hp.verifiedStatus}</span>
-                      <span>Kategorije: {hp.workerCategories.length}</span>
-                      <span>Krediti: {hp.creditsBalance}</span>
-                      <span>Ponude: {h._count.offers}</span>
-                    </div>
-                    {hp.workerStatus === "PENDING_REVIEW" && (
-                      <p className="mt-2 text-xs font-medium text-amber-700">
-                        Čeka admin pregled profila prije javne objave.
-                      </p>
-                    )}
-                    {hp.workerCategories.length > 0 && (
-                      <p className="mt-2 line-clamp-2 text-xs text-slate-600">
-                        {hp.workerCategories.map((w) => w.category.name).join(" · ")}
-                      </p>
-                    )}
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      {h.phone && (
-                        <a href={`tel:${h.phone}`} className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700">Pozovi</a>
-                      )}
-                      {(hp.viberPhone || h.phone) && (
-                        <a href={viberHref(hp.viberPhone || h.phone || "")} className="inline-flex h-9 items-center rounded-lg bg-[#7360f2] px-3 text-xs font-bold text-white">Viber</a>
-                      )}
-                      {(hp.whatsappPhone || h.phone) && (
-                        <a href={whatsappHref(hp.whatsappPhone || h.phone || "")} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center rounded-lg bg-[#25D366] px-3 text-xs font-bold text-white">WhatsApp</a>
-                      )}
-                      <Link href={`/admin/handymen/${h.id}`} className="ml-auto text-sm font-medium text-[#2563EB] hover:underline">
-                        Detalji
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="hidden overflow-x-auto rounded-xl border border-slate-200 md:block">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50/80">
-                  <tr className="border-b text-left">
-                    <th className="pb-3 pr-4">Ime</th>
-                    <th className="pb-3 pr-4">Telefon</th>
-                    <th className="pb-3 pr-4">Email</th>
-                    <th className="pb-3 pr-4">Grad</th>
-                    <th className="pb-3 pr-4">Status</th>
-                    <th className="pb-3 pr-4">Verifikacija</th>
-                    <th className="pb-3 pr-4">Kategorije</th>
-                    <th className="pb-3 pr-4">Krediti</th>
-                    <th className="pb-3 pr-4">Ponude</th>
-                    <th className="pb-3"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {withProfile.map((h) => {
-                    const hp = h.handymanProfile!;
-                    const isSuspended = !!h.suspendedAt;
-                    const isBanned = !!h.bannedAt;
-                    return (
-                      <tr key={h.id} className="border-b last:border-0 hover:bg-slate-50/70">
-                        <td className="py-3 pr-4 font-medium">{h.name}</td>
-                        <td className="py-3 pr-4">{h.phone ?? "-"}</td>
-                        <td className="py-3 pr-4">{h.email}</td>
-                        <td className="py-3 pr-4">{h.city ?? hp.cities[0] ?? "-"}</td>
-                        <td className="py-3 pr-4">
-                          {hp.workerStatus === "BANNED" || isBanned ? (
-                            <Badge variant="destructive">Banovan</Badge>
-                          ) : hp.workerStatus === "SUSPENDED" || isSuspended ? (
-                            <Badge variant="secondary">Suspendovan</Badge>
-                          ) : hp.workerStatus === "PENDING_REVIEW" ? (
-                            <Badge variant="outline">Na čekanju</Badge>
-                          ) : (
-                            <Badge variant="success">Aktivan</Badge>
-                          )}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <Badge
-                            variant={
-                              hp.verifiedStatus === "VERIFIED"
-                                ? "success"
-                                : hp.verifiedStatus === "REJECTED"
-                                  ? "destructive"
-                                  : "secondary"
-                            }
-                          >
-                            {hp.verifiedStatus}
-                          </Badge>
-                        </td>
-                        <td className="py-3 pr-4">{hp.workerCategories.length}</td>
-                        <td className="py-3 pr-4">{hp.creditsBalance}</td>
-                        <td className="py-3 pr-4">{h._count.offers}</td>
-                        <td className="py-3">
-                          <Link href={`/admin/handymen/${h.id}`} className="text-[#2563EB] hover:underline">
-                            Detalji
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {withProfile.length === 0 && <p className="py-8 text-center text-[#64748B]">Nema majstora</p>}
-            <AdminListPagination
-              page={page}
-              totalPages={totalPages}
-              prevHref={page > 1 ? pageLink(page - 1) : undefined}
-              nextHref={page < totalPages ? pageLink(page + 1) : undefined}
-            />
-          </CardContent>
-        </Card>
+        <ul className="space-y-2.5">
+          {withProfile.map((h) => {
+            const hp = h.handymanProfile!;
+            const banned = hp.workerStatus === "BANNED" || !!h.bannedAt;
+            const paused = !banned && (hp.workerStatus === "SUSPENDED" || !!h.suspendedAt);
+            const pending = hp.workerStatus === "PENDING_REVIEW";
+            const cats = hp.workerCategories.map((w) => w.category.name);
+            const initials = (h.name ?? "M").split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase();
+            return (
+              <li key={h.id}>
+                <Link
+                  href={`/admin/handymen/${h.id}`}
+                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-slate-400 hover:shadow-md"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-navy text-base font-extrabold text-amber-400">
+                    {initials}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate text-base font-bold text-slate-900">{h.name}</span>
+                      {pending ? <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">Čeka odobrenje</span> : null}
+                      {paused ? <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">Pauziran</span> : null}
+                      {banned ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">Zabranjen</span> : null}
+                    </span>
+                    <span className="mt-0.5 block text-sm text-slate-600">{h.city ?? hp.cities[0] ?? "bez grada"}</span>
+                    <span className="mt-1.5 flex flex-wrap gap-1">
+                      {cats.slice(0, 3).map((c) => (
+                        <span key={c} className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{c}</span>
+                      ))}
+                      {cats.length > 3 ? <span className="px-1 text-[11px] font-bold text-slate-500">+{cats.length - 3}</span> : null}
+                      {cats.length === 0 ? <span className="text-[11px] font-semibold text-red-600">bez usluga</span> : null}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-lg text-slate-400" aria-hidden>›</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {withProfile.length === 0 ? <p className="py-10 text-center text-slate-500">Nema majstora za ovu pretragu.</p> : null}
+
+        {totalPages > 1 ? (
+          <div className="flex items-center justify-between pt-1">
+            {page > 1 ? (
+              <Link href={pageLink(page - 1)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700">← Prethodna</Link>
+            ) : <span />}
+            <span className="text-sm text-slate-500">Strana {page} od {totalPages}</span>
+            {page < totalPages ? (
+              <Link href={pageLink(page + 1)} className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700">Sljedeća →</Link>
+            ) : <span />}
+          </div>
+        ) : null}
       </div>
     );
   } catch (err) {
