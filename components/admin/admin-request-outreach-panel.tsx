@@ -179,7 +179,7 @@ export function AdminRequestOutreachPanel(props: Props) {
                     )}
                   </p>
                   <p className="truncate text-xs text-slate-500">
-                    {h.cities.join(", ") || "grad nije unesen"} · {h.phone ?? "bez broja"}
+                    {h.cities.length ? (h.cities.length > 1 ? `${h.cities[0]} +${h.cities.length - 1}` : h.cities[0]) : "grad nije unesen"} · {h.phone ?? "bez broja"}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -210,7 +210,7 @@ export function AdminRequestOutreachPanel(props: Props) {
                   )}
                   {h.phone && (
                     <a
-                      href={`tel:${h.phone}`}
+                      href={`tel:+${phoneDigitsForMessaging(h.phone ?? "")}`}
                       className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700"
                     >
                       <Phone className="h-4 w-4" aria-hidden />
