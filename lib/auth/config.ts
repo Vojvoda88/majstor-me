@@ -12,8 +12,36 @@ const authStepsLog =
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { prisma: _prismaForAdapter } = require("@/lib/db");
 
+/**
+ * User model nema kolonu "image" — Google je šalje pri registraciji i prisma.user.create puca
+ * (adapter_error_createUser). Zato je skidamo prije upisa.
+ */
+const baseAdapter = PrismaAdapter(_prismaForAdapter);
+const stripImage = <T extends Record<string, unknown>>(data: T) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { image, ...rest } = data as T & { image?: unknown };
+  return rest;
+};
+const safeAdapter = {
+  ...baseAdapter,
+  createUser: async (data: { name?: string | null; email: string; emailVerified?: Date | null; image?: string | null }) => {
+    const rest = stripImage(data as unknown as Record<string, unknown>) as { name?: string | null; email: string; emailVerified?: Date | null };
+    return _prismaForAdapter.user.create({
+      data: {
+        name: rest.name?.trim() || rest.email.split("@")[0],
+        email: rest.email,
+        emailVerified: rest.emailVerified ?? null,
+      },
+    });
+  },
+  updateUser: async (data: { id: string } & Record<string, unknown>) => {
+    const { id, ...rest } = stripImage(data as unknown as Record<string, unknown>) as { id: string } & Record<string, unknown>;
+    return _prismaForAdapter.user.update({ where: { id }, data: rest });
+  },
+} as unknown as typeof baseAdapter;
+
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(_prismaForAdapter),
+  adapter: safeAdapter,
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days
