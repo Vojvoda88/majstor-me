@@ -18,6 +18,7 @@ import { RequestSuccessBanner } from "@/components/request/request-success-banne
 import { RequestChatPanel } from "@/components/chat/request-chat-panel";
 import { InviteHandymanForm } from "@/components/invite/invite-handyman-form";
 import { UnlockContactButton } from "@/components/request/unlock-contact-button";
+import { HandymanPushNotificationsCard } from "@/components/handyman/push-notifications-card";
 import { getMaxUnlocksForCity } from "@/lib/lead-cap";
 import { LeadPriceBreakdown } from "@/components/request/lead-price-breakdown";
 import { UrgencyBadge } from "@/components/request/urgency-badge";
@@ -374,6 +375,9 @@ export async function RequestDetailView({
                 </div>
               )}
             </div>
+          )}
+          {session?.user?.role === "HANDYMAN" && !isOwner && (
+            <HandymanPushNotificationsCard hideWhenEnabled />
           )}
           {isOwner &&
             (session || guestAccessTokenPlain) &&

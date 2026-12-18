@@ -59,7 +59,7 @@ const BODY =
 /**
  * Majstor: eksplicitno uključivanje push obavještenja. Nakon „Kasnije“ ostaje vidljiv kompaktan blok (nije „jedna šansa“).
  */
-export function HandymanPushNotificationsCard() {
+export function HandymanPushNotificationsCard({ hideWhenEnabled = false }: { hideWhenEnabled?: boolean } = {}) {
   const [status, setStatus] = useState<PushUiState | { kind: "loading" }>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [testBusy, setTestBusy] = useState(false);
@@ -231,6 +231,7 @@ export function HandymanPushNotificationsCard() {
     };
   }, [selfHealTried, status, busy, refresh]);
 
+  if (hideWhenEnabled && status.kind === "loading") return null;
   if (status.kind === "loading") {
     return (
       <div
@@ -251,6 +252,7 @@ export function HandymanPushNotificationsCard() {
     status.subscribed &&
     status.serverSubscriptionCount > 0;
 
+  if (enabled && hideWhenEnabled) return null;
   if (enabled) {
     return (
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/90 p-4 shadow-sm md:p-5">
