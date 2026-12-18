@@ -35,7 +35,7 @@ export default async function UserDashboardPage() {
         offers: {
           include: { handyman: { select: { id: true, name: true } } },
         },
-        review: { select: { id: true } },
+        reviews: { select: { id: true }, take: 1 },
       },
       orderBy: { createdAt: "desc" },
     }),
@@ -195,7 +195,7 @@ export default async function UserDashboardPage() {
             const canReview =
               req.status === "COMPLETED" &&
               acceptedOffer != null &&
-              req.review == null;
+              req.reviews.length === 0;
             const showFollowUp = shouldShowOwnerFollowUp({
               status: req.status,
               adminStatus: req.adminStatus,
@@ -265,7 +265,7 @@ export default async function UserDashboardPage() {
                         {t(locale, "userDashboard.acceptedHandyman", "Majstor: {name}").replace("{name}", acceptedOffer.handyman.name ?? "")}
                       </p>
                     )}
-                    {req.status === "COMPLETED" && req.review != null && (
+                    {req.status === "COMPLETED" && req.reviews.length > 0 && (
                       <p className="mt-2 flex items-center gap-1 text-sm text-slate-500">
                         ★ {t(locale, "userDashboard.reviewLeft", "Recenzija ostavljena")}
                       </p>

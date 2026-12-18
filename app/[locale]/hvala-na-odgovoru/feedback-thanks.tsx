@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, PhoneMissed, AlertCircle } from "lucide-react";
+import { RateHandymen } from "./rate-handymen";
 
 export function FeedbackThanks() {
-  const a = useSearchParams().get("a");
+  const sp = useSearchParams();
+  const a = sp.get("a");
+  const r = sp.get("r");
+  const sig = sp.get("s");
 
   if (a === "da") {
     return (
@@ -13,8 +17,9 @@ export function FeedbackThanks() {
         <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" aria-hidden />
         <h1 className="mt-4 text-2xl font-bold text-slate-900">Odlično, hvala!</h1>
         <p className="mt-3 text-slate-600">
-          Drago nam je da vam se majstor javio. Kada posao bude gotov, biće nam drago ako ostavite ocjenu majstoru.
+          Drago nam je da vam se majstor javio.
         </p>
+        {r && sig ? <RateHandymen requestId={r} sig={sig} /> : null}
         <Link href="/" className="mt-8 inline-block font-semibold text-blue-600 hover:underline">
           Na početnu
         </Link>

@@ -426,7 +426,7 @@ model Request {
 
   user              User?                @relation("RequestCreator", fields: [userId], references: [id], onDelete: Cascade)
   offers            Offer[]
-  review            Review?
+  reviews           Review[]
   report            Report[]
   conversation      Conversation?
   handymanInvites   HandymanInvite[]
@@ -489,17 +489,18 @@ model Offer {
 
 model Review {
   id         String   @id @default(cuid())
-  requestId  String   @unique @map("request_id")
-  reviewerId String   @map("reviewer_id")   // User who leaves review (request creator)
+  requestId  String   @map("request_id")
+  reviewerId String?  @map("reviewer_id")   // Kupac sa nalogom; null = gost (ocjena preko potpisanog linka)
   revieweeId String   @map("reviewee_id")   // Handyman being reviewed
   rating     Int      // 1-5
   comment    String?
   createdAt  DateTime @default(now()) @map("created_at")
 
   request  Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  reviewer User    @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewer User?   @relation("Reviewer", fields: [reviewerId], references: [id], onDelete: Cascade)
   reviewee User    @relation("Reviewee", fields: [revieweeId], references: [id], onDelete: Cascade)
 
+  @@unique([requestId, revieweeId])
   @@map("reviews")
 }
 

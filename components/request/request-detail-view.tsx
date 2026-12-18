@@ -436,7 +436,7 @@ export async function RequestDetailView({
           </Card>
         )}
 
-      {isOwner && session?.user?.id && req.status === "COMPLETED" && !req.review && acceptedOffer && (
+      {isOwner && session?.user?.id && req.status === "COMPLETED" && req.reviews.length === 0 && acceptedOffer && (
         <Card className="mt-6 rounded-xl bg-white shadow-sm transition hover:shadow-md">
           <CardHeader>
             <CardTitle>{t(locale, "requestDetail.leaveReview", "Ostavite recenziju")}</CardTitle>
@@ -453,15 +453,15 @@ export async function RequestDetailView({
         </Card>
       )}
 
-      {req.review && (
+      {req.reviews[0] && (
         <Card className="mt-6 rounded-xl bg-white shadow-sm transition hover:shadow-md">
           <CardHeader>
             <CardTitle>{t(locale, "requestDetail.yourReview", "Vaša recenzija")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-medium">{req.review.rating}/5</span>
-              {req.review.comment && <p>{req.review.comment}</p>}
+              <span className="text-lg font-medium">{req.reviews[0].rating}/5</span>
+              {req.reviews[0].comment && <p>{req.reviews[0].comment}</p>}
             </div>
           </CardContent>
         </Card>

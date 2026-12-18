@@ -24,5 +24,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (exists) await recordContactFeedback(prisma, id, answer);
 
   thanks.searchParams.set("a", answer);
+  if (answer === "da" && sig) {
+    thanks.searchParams.set("r", id);
+    thanks.searchParams.set("s", sig);
+  }
   return NextResponse.redirect(thanks, 303);
 }

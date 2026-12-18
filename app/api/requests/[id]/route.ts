@@ -44,7 +44,8 @@ const PRIVATE_REQUEST_DETAIL_SELECT = {
       },
     },
   },
-  review: {
+  reviews: {
+    take: 1,
     select: {
       id: true,
       rating: true,
@@ -118,7 +119,7 @@ export async function GET(
       createdAt: req.createdAt,
       user: req.user ? { id: req.user.id, name: req.user.name, city: req.user.city } : null,
       offers: req.offers,
-      review: req.review,
+      review: req.reviews[0] ?? null,
     };
 
     return NextResponse.json({ success: true, data: safeData });

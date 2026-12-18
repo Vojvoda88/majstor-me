@@ -28,7 +28,7 @@ export const requestDetailInclude = {
     },
     orderBy: { createdAt: "asc" as const },
   },
-  review: true,
+  reviews: true,
 } satisfies Prisma.RequestInclude;
 
 export type RequestDetailPayload = Prisma.RequestGetPayload<{ include: typeof requestDetailInclude }>;

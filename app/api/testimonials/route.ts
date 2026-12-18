@@ -13,12 +13,12 @@ export async function GET() {
     });
 
     const testimonials = reviews.map((r) => {
-      const parts = r.reviewer.name?.trim().split(/\s+/) ?? [];
+      const parts = r.reviewer?.name?.trim().split(/\s+/) ?? [];
       const firstName = parts[0] ?? "Korisnik";
       const lastInitial = parts[1]?.charAt(0) ? `${parts[1].charAt(0)}.` : "";
       return {
         name: `${firstName} ${lastInitial}`.trim(),
-        city: r.reviewer.city ?? "Crna Gora",
+        city: r.reviewer?.city ?? "Crna Gora",
         text: r.comment?.trim() || "Odlična usluga!",
         rating: r.rating,
       };

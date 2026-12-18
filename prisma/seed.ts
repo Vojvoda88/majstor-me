@@ -400,12 +400,12 @@ async function main() {
   // Reviews - 3 completed jobs with reviews
   const completedWithOffers = await prisma.request.findMany({
     where: { status: "COMPLETED" },
-    include: { offers: { where: { status: "ACCEPTED" } }, review: true },
+    include: { offers: { where: { status: "ACCEPTED" } }, reviews: true },
   });
 
   let reviewCount = 0;
   for (const req of completedWithOffers) {
-    if (req.review || !req.offers[0] || !req.userId) continue;
+    if (req.reviews.length > 0 || !req.offers[0] || !req.userId) continue;
     if (reviewCount >= 3) break;
 
     await prisma.review.create({

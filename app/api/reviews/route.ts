@@ -49,7 +49,7 @@ export async function POST(request: Request) {
       where: { id: requestId },
       include: {
         offers: { where: { status: "ACCEPTED" } },
-        review: true,
+        reviews: true,
       },
     });
 
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
       );
     }
 
-    if (req.review) {
+    if (req.reviews.length > 0) {
       return NextResponse.json(
         { success: false, error: "Već ste ostavili recenziju za ovaj zahtjev" },
         { status: 400 }

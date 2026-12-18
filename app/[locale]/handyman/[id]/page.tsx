@@ -451,7 +451,7 @@ export default async function HandymanProfilePage({
               ) : (
                 <div className="space-y-4">
                   {reviewsReceived.map((r) => {
-                    const parts = r.reviewer.name?.trim().split(/\s+/) ?? [];
+                    const parts = r.reviewer?.name?.trim().split(/\s+/) ?? [];
                     const initials = parts.map((p) => p[0]).join("").toUpperCase().slice(0, 2) || "?";
                     return (
                       <div key={r.id} className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-4">
